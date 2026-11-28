@@ -6,6 +6,7 @@ import {
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   View,
@@ -22,8 +23,10 @@ type ScrollProps = {
   centerContent?: boolean;
   hasMore?: boolean;
   isLoadingMore?: boolean;
-  handleScrollEnd?: () => void;
+  isRefreshing?: boolean;
+  onRefresh?: (isTopRefresh?: boolean) => void;
   manualBottomRefresh?: boolean;
+  manualTopRefresh?: boolean;
 };
 
 export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
@@ -33,8 +36,10 @@ export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
   centerContent = false,
   hasMore = false,
   isLoadingMore = false,
-  handleScrollEnd,
+  isRefreshing = false,
+  onRefresh,
   manualBottomRefresh = false,
+  manualTopRefresh = false,
 }) => {
   const size = gapSize === "large" ? 5 : 2;
 
@@ -47,9 +52,8 @@ export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
   const touchStartY = useRef(0);
 
   const styles = useStyles(size, pullAmount);
-
-  const canManualRefresh =
-    manualBottomRefresh && !isLoadingMore && Boolean(handleScrollEnd);
+  const isBusy = isLoadingMore || isRefreshing;
+  const canManualRefresh = manualBottomRefresh && !isBusy && Boolean(onRefresh);
 
   const handleScrollBeginDrag = () => {
     setIsTouched(true);
@@ -70,11 +74,11 @@ export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
       }
     }
 
-    if (hasMore && !isLoadingMore && handleScrollEnd) {
+    if (hasMore && !isBusy && onRefresh) {
       const isCloseToBottom =
         scrollBottom >= actualContentHeight - layoutMeasurement.height;
       if (isCloseToBottom) {
-        handleScrollEnd();
+        onRefresh(false);
       }
     }
   };
@@ -82,12 +86,11 @@ export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
   const touchEnd = () => {
     setIsTouched(false);
 
-    if (
-      canManualRefresh &&
-      handleScrollEnd &&
-      pullAmount >= REFRESH_THRESHOLD - TOUCH_ADDITIONAL_REFRESH_THRESHOLD
-    ) {
-      handleScrollEnd();
+    const triggerThreshold =
+      REFRESH_THRESHOLD - TOUCH_ADDITIONAL_REFRESH_THRESHOLD;
+
+    if (canManualRefresh && onRefresh && pullAmount >= triggerThreshold) {
+      onRefresh(false);
     }
 
     setPullAmount(0);
@@ -104,13 +107,13 @@ export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
   };
 
   const handleTouchMove = (e: GestureResponderEvent) => {
-    if (canManualRefresh) {
-      const currentY = e.nativeEvent.pageY;
-      const deltaY = touchStartY.current - currentY;
-      const deltaYWithThreshold = deltaY - TOUCH_ADDITIONAL_REFRESH_THRESHOLD;
+    const currentY = e.nativeEvent.pageY;
 
-      if (deltaYWithThreshold > 0) {
-        setPullAmount(Math.min(deltaYWithThreshold, REFRESH_THRESHOLD));
+    if (canManualRefresh) {
+      const upDelta =
+        touchStartY.current - currentY - TOUCH_ADDITIONAL_REFRESH_THRESHOLD;
+      if (upDelta > 0) {
+        setPullAmount(Math.min(upDelta, REFRESH_THRESHOLD));
       } else {
         setPullAmount(0);
       }
@@ -137,6 +140,15 @@ export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
           styles.scrollView,
           centerContent && { justifyContent: "center" },
         ]}
+        refreshControl={
+          manualTopRefresh && onRefresh ? (
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={() => onRefresh(true)}
+              enabled={!isBusy}
+            />
+          ) : undefined
+        }
         onScroll={handleScroll}
         onScrollBeginDrag={handleScrollBeginDrag}
         onScrollEndDrag={handleScrollEndDrag}
@@ -150,9 +162,13 @@ export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
         keyboardShouldPersistTaps={keyboardPersist}
         showsVerticalScrollIndicator={false}
         alwaysBounceVertical={true}
+        bounces={true}
       >
         <View
-          style={styles.content}
+          style={[
+            styles.content,
+            centerContent && { justifyContent: "center" },
+          ]}
           onStartShouldSetResponder={() => true}
         >
           {children}
@@ -198,6 +214,7 @@ const useStyles = (gapSize: number, pullAmount: number) => {
       flexGrow: 1,
     },
     content: {
+      flexGrow: 1,
       gap: theme.spacing(gapSize),
     },
     pullUpContainer: {

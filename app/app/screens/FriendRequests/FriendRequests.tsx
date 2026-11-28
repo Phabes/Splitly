@@ -29,7 +29,7 @@ export const FriendRequests: FC = () => {
     hasMore,
     isSearching,
     isLoadingMore,
-    loadMoreFriendRequests,
+    loadFriendRequests,
     handleAcceptFriendRequest,
     handleRejectFriendRequest,
     handleShowUserProfile,
@@ -56,8 +56,10 @@ export const FriendRequests: FC = () => {
           centerContent={friendRequests.length === 0}
           hasMore={hasMore}
           isLoadingMore={isLoadingMore}
-          handleScrollEnd={loadMoreFriendRequests}
+          isRefreshing={isSearching}
+          onRefresh={loadFriendRequests}
           manualBottomRefresh={true}
+          manualTopRefresh={true}
         >
           {friendRequests.length > 0 && (
             <Typography

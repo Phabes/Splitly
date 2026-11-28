@@ -29,7 +29,7 @@ export const GroupRequests: FC = () => {
     hasMore,
     isSearching,
     isLoadingMore,
-    loadMoreGroupRequests,
+    loadGroupRequests,
     handleAcceptGroupRequest,
     handleRejectGroupRequest,
   } = useGroupRequests();
@@ -55,8 +55,10 @@ export const GroupRequests: FC = () => {
           centerContent={groupRequests.length === 0}
           hasMore={hasMore}
           isLoadingMore={isLoadingMore}
-          handleScrollEnd={loadMoreGroupRequests}
+          isRefreshing={isSearching}
+          onRefresh={loadGroupRequests}
           manualBottomRefresh={true}
+          manualTopRefresh={true}
         >
           {groupRequests.length > 0 && (
             <Typography

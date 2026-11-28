@@ -88,27 +88,35 @@ export const useFriendsData = () => {
     setSearchValue(text);
   };
 
-  const loadMoreFriends = useCallback(async () => {
-    if (isSearching) {
-      return;
-    }
+  const loadFriends = useCallback(
+    async (isRefresh: boolean = false) => {
+      if (isSearching) {
+        return;
+      }
 
-    const friendRecordIDs = friends.map((f) => f._id);
-    await fetchFriends(friendRecordIDs, false, searchValue);
-  }, [isSearching, friends, fetchFriends, searchValue]);
+      if (isRefresh) {
+        await fetchFriends([], true, searchValue);
+        return;
+      }
+
+      const friendRecordIDs = friends.map((f) => f._id);
+      await fetchFriends(friendRecordIDs, false, searchValue);
+    },
+    [isSearching, friends, fetchFriends, searchValue],
+  );
 
   useEffect(() => {
     const subscription = DeviceEventEmitter.addListener(
       "refreshFriendList",
       () => {
-        loadMoreFriends();
+        loadFriends(true);
       },
     );
 
     return () => {
       subscription.remove();
     };
-  }, [loadMoreFriends]);
+  }, [loadFriends]);
 
   return {
     searchValue,
@@ -117,7 +125,7 @@ export const useFriendsData = () => {
     hasMore,
     isSearching,
     isLoadingMore,
-    loadMoreFriends,
+    loadFriends,
     pendingRequestsCount,
   };
 };

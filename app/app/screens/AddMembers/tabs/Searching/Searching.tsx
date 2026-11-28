@@ -26,7 +26,7 @@ export const Searching: FC = () => {
     friends,
     hasMore,
     isLoadingMore,
-    loadMoreUsers,
+    loadUsers,
   } = useAddMembersData(groupID);
 
   const translations = useTranslations();
@@ -48,8 +48,10 @@ export const Searching: FC = () => {
           centerContent={friends.length === 0}
           hasMore={hasMore}
           isLoadingMore={isLoadingMore}
-          handleScrollEnd={loadMoreUsers}
+          isRefreshing={isSearching}
+          onRefresh={loadUsers}
           manualBottomRefresh={true}
+          manualTopRefresh={true}
         >
           {friends.length > 0 && (
             <Typography

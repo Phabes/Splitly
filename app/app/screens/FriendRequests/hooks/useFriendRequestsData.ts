@@ -60,17 +60,25 @@ export const useFriendRequestsData = () => {
     fetchRequests([], true);
   }, [fetchRequests]);
 
-  const loadMoreFriendRequests = useCallback(async () => {
-    if (isSearching) {
-      return;
-    }
+  const loadFriendRequests = useCallback(
+    async (isRefresh: boolean = false) => {
+      if (isSearching) {
+        return;
+      }
 
-    const friendRequestIDs = friendRequests.map(
-      (friendRequest) => friendRequest._id,
-    );
+      if (isRefresh) {
+        await fetchRequests([], true);
+        return;
+      }
 
-    await fetchRequests(friendRequestIDs, false);
-  }, [isSearching, friendRequests, fetchRequests]);
+      const friendRequestIDs = friendRequests.map(
+        (friendRequest) => friendRequest._id,
+      );
+
+      await fetchRequests(friendRequestIDs, false);
+    },
+    [isSearching, friendRequests, fetchRequests],
+  );
 
   return {
     friendRequests,
@@ -78,7 +86,7 @@ export const useFriendRequestsData = () => {
     hasMore,
     isSearching,
     isLoadingMore,
-    loadMoreFriendRequests,
+    loadFriendRequests,
   };
 };
 
