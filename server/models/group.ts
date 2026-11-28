@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
+import { IGroup } from "@/types/index.ts";
+import { auditPlugin } from "@/plugins/auditPlugin.ts";
 
-const GroupSchema = new mongoose.Schema({
+const GroupSchema = new mongoose.Schema<IGroup>({
   name: {
     type: String,
     required: true,
@@ -53,6 +55,8 @@ const GroupSchema = new mongoose.Schema({
   ],
 });
 
-const Group = mongoose.model("Group", GroupSchema, "Groups");
+GroupSchema.plugin(auditPlugin);
+
+const Group = mongoose.model<IGroup>("Group", GroupSchema, "Groups");
 
 export default Group;

@@ -1,6 +1,5 @@
-import User from "@/models/user.ts";
+import { SafeUser, UserDocument } from "@/types/index.ts";
 
-// User model automatically deletes "password" and "__v" when "toJSON" method is called
-export const getSafeUser = (user: InstanceType<typeof User>) => {
-  return user.toJSON();
+export const getSafeUser = (user: UserDocument): SafeUser => {
+  return user.toJSON() as SafeUser;
 };
