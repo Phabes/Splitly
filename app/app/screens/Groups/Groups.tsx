@@ -30,7 +30,7 @@ export const Groups: FC = () => {
     hasMore,
     isSearching,
     isLoadingMore,
-    loadMoreGroups,
+    loadGroups,
     pendingRequestsCount,
   } = useGroupsData();
 
@@ -60,8 +60,10 @@ export const Groups: FC = () => {
           centerContent={groups.length === 0}
           hasMore={hasMore}
           isLoadingMore={isLoadingMore}
-          handleScrollEnd={loadMoreGroups}
+          isRefreshing={isSearching}
+          onRefresh={loadGroups}
           manualBottomRefresh={true}
+          manualTopRefresh={true}
         >
           {groups.map((item, i) => {
             return (
@@ -114,6 +116,7 @@ export const Groups: FC = () => {
           </View>
         </Scroll>
       </LoadingWrapper>
+
       <Fab onPress={() => navigation.navigate("CreateGroup")} />
     </LayoutProvider>
   );

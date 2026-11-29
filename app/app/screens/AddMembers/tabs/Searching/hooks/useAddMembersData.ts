@@ -24,14 +24,22 @@ export const useAddMembersData = (groupID?: string) => {
     return () => clearTimeout(delayDebounceFn);
   }, [searchQuery, fetchFriends, setIsSearching]);
 
-  const loadMoreUsers = useCallback(() => {
-    if (isSearching) {
-      return;
-    }
+  const loadUsers = useCallback(
+    async (isRefresh: boolean = false) => {
+      if (isSearching) {
+        return;
+      }
 
-    const friendRecordIDs = friends.map((f) => f._id);
-    fetchFriends(false, friendRecordIDs, searchQuery);
-  }, [isSearching, friends, searchQuery, fetchFriends]);
+      if (isRefresh) {
+        await fetchFriends(true, [], searchQuery);
+        return;
+      }
+
+      const friendRecordIDs = friends.map((f) => f._id);
+      await fetchFriends(false, friendRecordIDs, searchQuery);
+    },
+    [isSearching, friends, fetchFriends, searchQuery],
+  );
 
   return {
     searchQuery,
@@ -40,7 +48,7 @@ export const useAddMembersData = (groupID?: string) => {
     hasMore,
     isSearching,
     isLoadingMore,
-    loadMoreUsers,
+    loadUsers,
   };
 };
 

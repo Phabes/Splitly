@@ -8,6 +8,7 @@ import {
   getGroupDetails,
   getGroupInviteCandidates,
   getGroupList,
+  getGroupMembers,
   removeGroupMember,
   searchGroupRequests,
   transferOwnership,
@@ -80,6 +81,13 @@ routerGroup.get(
   authMiddleware,
   groupMiddleware,
   getCreateBillDetails,
+);
+// GET - create bill details
+routerGroup.get(
+  "/:groupID/members",
+  authMiddleware,
+  groupMiddleware,
+  getGroupMembers,
 );
 
 export default routerGroup;

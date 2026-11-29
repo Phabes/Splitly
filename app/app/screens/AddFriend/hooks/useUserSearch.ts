@@ -97,14 +97,22 @@ export const useUserSearch = () => {
     return () => clearTimeout(delayDebounceFn);
   }, [searchValue, fetchUsers]);
 
-  const loadMoreUsers = useCallback(async () => {
-    if (isSearching) {
-      return;
-    }
+  const loadUsers = useCallback(
+    async (isRefresh: boolean = false) => {
+      if (isSearching) {
+        return;
+      }
 
-    const userIDs = users.map((user) => user._id);
-    await fetchUsers(userIDs, false, searchValue);
-  }, [isSearching, users, fetchUsers, searchValue]);
+      if (isRefresh) {
+        await fetchUsers([], true, searchValue);
+        return;
+      }
+
+      const userIDs = users.map((user) => user._id);
+      await fetchUsers(userIDs, false, searchValue);
+    },
+    [isSearching, users, fetchUsers, searchValue],
+  );
 
   return {
     searchValue,
@@ -114,7 +122,7 @@ export const useUserSearch = () => {
     isLoadingMore,
     hasMore,
     handleSearchChange,
-    loadMoreUsers,
+    loadUsers,
   };
 };
 

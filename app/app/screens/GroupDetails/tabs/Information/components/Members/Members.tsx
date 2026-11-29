@@ -3,12 +3,14 @@ import {
   FloatingMenu,
   Icon,
   ListItem,
+  LoadingWrapper,
   Scroll,
   Typography,
 } from "@/app/components";
 import {
   useAppNavigation,
   useAuthContext,
+  useAuthenticatedApi,
   useConfirmContext,
   useGroupContext,
   useThemeContext,
@@ -19,6 +21,7 @@ import { formatTranslation } from "@/app/utils";
 import { FC, useEffect } from "react";
 import { DeviceEventEmitter, StyleSheet, View } from "react-native";
 import {
+  useLoadMembers,
   useRemoveMember,
   useTransferOwnership,
   useUpdateMemberRole,
@@ -26,10 +29,13 @@ import {
 
 export const Members: FC = () => {
   const navigation = useAppNavigation();
-  const { groupDetails, userRole, setGroupMembers } = useGroupContext();
+  const { groupDetails, userRole, setGroupMembers, groupID } =
+    useGroupContext();
   const { showConfirm } = useConfirmContext();
   const { userData } = useAuthContext();
   const translations = useTranslations();
+
+  const { loadMembers, isRefreshing } = useLoadMembers();
   const { handleRemoveMember } = useRemoveMember();
   const { handleTransferOwnership } = useTransferOwnership();
   const { handleUpdateMemberRole } = useUpdateMemberRole();
@@ -45,15 +51,17 @@ export const Members: FC = () => {
     return () => {
       subscription.remove();
     };
-  }, []);
+  }, [setGroupMembers]);
 
   const canManageMembers = userRole === "owner" || userRole === "admin";
 
   const handleOpenAddMembers = () => {
-    if (!groupDetails) return;
+    if (!groupDetails) {
+      return;
+    }
 
     navigation.navigate("AddMembers", {
-      groupID: groupDetails._id,
+      groupID,
       returnEvent: "onMembersSelected",
     });
   };
@@ -171,50 +179,56 @@ export const Members: FC = () => {
         )}
       </View>
 
-      <Scroll>
-        <View style={styles.scrollContent}>
-          <View style={styles.members}>
-            {groupDetails?.members.map((item, i) => {
-              return (
-                <ListItem
-                  key={`Member/${i}`}
-                  onPress={() => {}}
-                >
-                  <View style={styles.listItemText}>
-                    <Typography
-                      text={item.username}
-                      variant="body-small"
-                    />
-                  </View>
+      <LoadingWrapper isLoading={isRefreshing}>
+        <Scroll
+          isRefreshing={isRefreshing}
+          onRefresh={loadMembers}
+          manualTopRefresh={true}
+        >
+          <View style={styles.scrollContent}>
+            <View style={styles.members}>
+              {groupDetails?.members.map((item, i) => {
+                return (
+                  <ListItem
+                    key={`Member/${i}`}
+                    onPress={() => {}}
+                  >
+                    <View style={styles.listItemText}>
+                      <Typography
+                        text={item.username}
+                        variant="body-small"
+                      />
+                    </View>
 
-                  <View style={styles.listItemIcons}>
-                    {item.role === "owner" && (
-                      <Icon
-                        icon="Owner"
-                        color="text-notification"
-                      />
-                    )}
-                    {item.role === "admin" && (
-                      <Icon
-                        icon="Admin"
-                        color="text-notification"
-                      />
-                    )}
-                    {item.status === "pending" && (
-                      <Icon
-                        icon="Pending"
-                        color="text-disabled"
-                      />
-                    )}
+                    <View style={styles.listItemIcons}>
+                      {item.role === "owner" && (
+                        <Icon
+                          icon="Owner"
+                          color="text-notification"
+                        />
+                      )}
+                      {item.role === "admin" && (
+                        <Icon
+                          icon="Admin"
+                          color="text-notification"
+                        />
+                      )}
+                      {item.status === "pending" && (
+                        <Icon
+                          icon="Pending"
+                          color="text-disabled"
+                        />
+                      )}
 
-                    <FloatingMenu options={generateMenuOptions(item)} />
-                  </View>
-                </ListItem>
-              );
-            })}
+                      <FloatingMenu options={generateMenuOptions(item)} />
+                    </View>
+                  </ListItem>
+                );
+              })}
+            </View>
           </View>
-        </View>
-      </Scroll>
+        </Scroll>
+      </LoadingWrapper>
     </View>
   );
 };

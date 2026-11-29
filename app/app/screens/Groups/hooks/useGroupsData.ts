@@ -93,27 +93,35 @@ export const useGroupsData = () => {
     setSearchValue(text);
   };
 
-  const loadMoreGroups = useCallback(async () => {
-    if (isSearching) {
-      return;
-    }
+  const loadGroups = useCallback(
+    async (isRefresh: boolean = false) => {
+      if (isSearching) {
+        return;
+      }
 
-    const groupRecordIDs = groups.map((f) => f._id);
-    await fetchGroups(groupRecordIDs, false, searchValue);
-  }, [isSearching, groups, fetchGroups, searchValue]);
+      if (isRefresh) {
+        await fetchGroups([], true, searchValue);
+        return;
+      }
+
+      const groupRecordIDs = groups.map((f) => f._id);
+      await fetchGroups(groupRecordIDs, false, searchValue);
+    },
+    [isSearching, groups, fetchGroups, searchValue, setHasMore],
+  );
 
   useEffect(() => {
     const subscription = DeviceEventEmitter.addListener(
       "refreshGroupList",
       () => {
-        loadMoreGroups();
+        loadGroups(true);
       },
     );
 
     return () => {
       subscription.remove();
     };
-  }, [loadMoreGroups]);
+  }, [loadGroups]);
 
   useEffect(() => {
     const subscription = DeviceEventEmitter.addListener(
@@ -146,7 +154,7 @@ export const useGroupsData = () => {
     hasMore,
     isSearching,
     isLoadingMore,
-    loadMoreGroups,
+    loadGroups,
     pendingRequestsCount,
   };
 };

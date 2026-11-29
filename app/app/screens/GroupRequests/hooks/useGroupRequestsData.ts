@@ -58,25 +58,32 @@ export const useGroupRequestsData = () => {
     fetchRequests([], true);
   }, [fetchRequests]);
 
-  const loadMoreGroupRequests = useCallback(async () => {
-    if (isSearching) {
-      return;
-    }
+  const loadGroupRequests = useCallback(
+    async (isRefresh: boolean = false) => {
+      if (isSearching) {
+        return;
+      }
 
-    const groupRequestIDs = groupRequests.map(
-      (groupRequest) => groupRequest._id,
-    );
+      if (isRefresh) {
+        await fetchRequests([], true);
+        return;
+      }
 
-    await fetchRequests(groupRequestIDs, false);
-  }, [isSearching, groupRequests, fetchRequests]);
+      const groupRequestIDs = groupRequests.map(
+        (groupRequest) => groupRequest._id,
+      );
 
+      await fetchRequests(groupRequestIDs, false);
+    },
+    [isSearching, groupRequests, fetchRequests],
+  );
   return {
     groupRequests,
     setGroupRequests,
     hasMore,
     isSearching,
     isLoadingMore,
-    loadMoreGroupRequests,
+    loadGroupRequests,
   };
 };
 

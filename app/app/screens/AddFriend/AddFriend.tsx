@@ -30,7 +30,7 @@ export const AddFriend: FC = () => {
     isLoadingMore,
     hasMore,
     handleSearchChange,
-    loadMoreUsers,
+    loadUsers,
     handleAddFriend,
     handleShowUserProfile,
   } = useUsers();
@@ -63,8 +63,9 @@ export const AddFriend: FC = () => {
             centerContent={users.length === 0}
             hasMore={hasMore}
             isLoadingMore={isLoadingMore}
-            handleScrollEnd={loadMoreUsers}
+            onRefresh={loadUsers}
             manualBottomRefresh={canManualRefresh}
+            manualTopRefresh={canManualRefresh}
           >
             {users.length > 0 && (
               <Typography

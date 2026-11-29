@@ -30,7 +30,7 @@ export const Friends: FC = () => {
     hasMore,
     isSearching,
     isLoadingMore,
-    loadMoreFriends,
+    loadFriends,
     pendingRequestsCount,
   } = useFriendsData();
   const { handleShowUserProfile } = useFriendActions();
@@ -62,8 +62,10 @@ export const Friends: FC = () => {
           centerContent={friends.length === 0}
           hasMore={hasMore}
           isLoadingMore={isLoadingMore}
-          handleScrollEnd={loadMoreFriends}
+          isRefreshing={isSearching}
+          onRefresh={loadFriends}
           manualBottomRefresh={true}
+          manualTopRefresh={true}
         >
           {friends.map((item, i) => {
             return (
