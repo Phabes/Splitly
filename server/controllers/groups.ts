@@ -855,3 +855,27 @@ export const getCreateBillDetails = async (
     });
   }
 };
+
+export const getGroupMembers = async (
+  req: GroupRequest,
+  res: Response,
+): Promise<Response> => {
+  try {
+    const group: GroupDocument = req.group!;
+
+    await group.populate("members.user", "username email");
+
+    const formattedMembers: FormattedGroupMember[] = formatGroupMembers(group);
+
+    return res.status(200).json({
+      code: "get/getGroupMembers/success",
+      message: "Group members fetched successfully.",
+      members: formattedMembers,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      code: "get/getGroupMembers/error",
+      message: "Server error while getting group members.",
+    });
+  }
+};
