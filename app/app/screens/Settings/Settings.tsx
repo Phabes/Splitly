@@ -1,6 +1,6 @@
-import { FC } from "react";
+import { FC, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
-import { Icon, ListItem, NavBar, Scroll, Typography } from "@/app/components";
+import { NavBar, Scroll, Select, Typography } from "@/app/components";
 import {
   useAppNavigation,
   useLanguageContext,
@@ -16,8 +16,10 @@ import {
 } from "@/app/constants/theme";
 import {
   LANGUAGE_LABELS,
+  LanguageKeys,
   SUPPORTED_LANGUAGES,
 } from "@/app/constants/translations";
+import { SelectData } from "@/app/types";
 
 export const Settings: FC = () => {
   const navigation = useAppNavigation();
@@ -27,11 +29,23 @@ export const Settings: FC = () => {
 
   const styles = useStyles();
 
-  const getThemeLabel = (mode: ThemeMode) => {
-    const labelKey = THEME_LABELS[mode];
+  const languageOptions: SelectData[] = useMemo(
+    () =>
+      SUPPORTED_LANGUAGES.map((lang) => ({
+        label: LANGUAGE_LABELS[lang],
+        value: lang,
+      })),
+    [],
+  );
 
-    return translations[labelKey];
-  };
+  const themeOptions: SelectData[] = useMemo(
+    () =>
+      SUPPORTED_THEMES.map((mode) => ({
+        label: translations[THEME_LABELS[mode]],
+        value: mode,
+      })),
+    [translations],
+  );
 
   return (
     <LayoutProvider
@@ -42,75 +56,35 @@ export const Settings: FC = () => {
         />
       }
     >
-      <View style={styles.container}>
-        <Scroll>
-          <View style={styles.section}>
-            <Typography
-              text={translations["language"]}
-              variant="header-small"
-            />
+      <Scroll>
+        <View style={styles.section}>
+          <Typography
+            text={translations["language"]}
+            variant="header-small"
+          />
 
-            <View style={styles.optionsList}>
-              {SUPPORTED_LANGUAGES.map((lang) => {
-                const isSelected = language === lang;
+          <Select
+            selectData={languageOptions}
+            value={language}
+            onSelect={(val) => setLanguage(val as LanguageKeys)}
+            placeholder={translations["language"]}
+          />
+        </View>
 
-                return (
-                  <ListItem
-                    key={lang}
-                    onPress={() => setLanguage(lang)}
-                  >
-                    <View style={styles.optionText}>
-                      <Typography
-                        text={LANGUAGE_LABELS[lang]}
-                        variant="body-small"
-                      />
-                    </View>
-                    {isSelected && (
-                      <Icon
-                        icon="Check"
-                        color="text-success"
-                      />
-                    )}
-                  </ListItem>
-                );
-              })}
-            </View>
-          </View>
+        <View style={styles.section}>
+          <Typography
+            text={translations["theme"]}
+            variant="header-small"
+          />
 
-          <View style={styles.section}>
-            <Typography
-              text={translations["theme"]}
-              variant="header-small"
-            />
-
-            <View style={styles.optionsList}>
-              {SUPPORTED_THEMES.map((mode) => {
-                const isSelected = themeMode === mode;
-
-                return (
-                  <ListItem
-                    key={mode}
-                    onPress={() => setThemeMode(mode)}
-                  >
-                    <View style={styles.optionText}>
-                      <Typography
-                        text={getThemeLabel(mode)}
-                        variant="body-small"
-                      />
-                    </View>
-                    {isSelected && (
-                      <Icon
-                        icon="Check"
-                        color="text-success"
-                      />
-                    )}
-                  </ListItem>
-                );
-              })}
-            </View>
-          </View>
-        </Scroll>
-      </View>
+          <Select
+            selectData={themeOptions}
+            value={themeMode}
+            onSelect={(val) => setThemeMode(val as ThemeMode)}
+            placeholder={translations["theme"]}
+          />
+        </View>
+      </Scroll>
     </LayoutProvider>
   );
 };
@@ -119,18 +93,8 @@ const useStyles = () => {
   const theme = useThemeContext();
 
   return StyleSheet.create({
-    container: {
-      flex: 1,
-      gap: theme.spacing(3),
-    },
     section: {
       gap: theme.spacing(2),
-    },
-    optionsList: {
-      gap: theme.spacing(2),
-    },
-    optionText: {
-      flex: 1,
     },
   });
 };
