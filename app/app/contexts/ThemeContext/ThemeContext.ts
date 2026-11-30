@@ -1,6 +1,14 @@
-import { AppTheme } from "@/app/constants/theme";
 import { createContext } from "react";
+import { AppTheme, darkTheme, ThemeMode } from "@/app/constants/theme";
 
-export const ThemeContext = createContext<AppTheme | undefined>(undefined);
+interface ThemeContextValue {
+  theme: AppTheme;
+  themeMode: ThemeMode;
+  setThemeMode: (mode: ThemeMode) => Promise<void>;
+}
 
-export default ThemeContext;
+export const ThemeContext = createContext<ThemeContextValue>({
+  theme: darkTheme,
+  themeMode: "system",
+  setThemeMode: async () => {},
+});

@@ -7,6 +7,7 @@ export { Friends } from "./Friends";
 export { GroupDetails } from "./GroupDetails";
 export { GroupRequests } from "./GroupRequests";
 export { Groups } from "./Groups";
+export { Settings } from "./Settings";
 export { SignIn } from "./SignIn";
 export { SignUp } from "./SignUp";
 

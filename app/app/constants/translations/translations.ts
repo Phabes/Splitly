@@ -5,6 +5,11 @@ export const SUPPORTED_LANGUAGES = ["en", "pl"] as const;
 
 export type LanguageKeys = (typeof SUPPORTED_LANGUAGES)[number];
 
+export const LANGUAGE_LABELS: Record<LanguageKeys, string> = {
+  en: "English",
+  pl: "Polski",
+};
+
 export type TranslationKeys =
   // general
   | "loading"
@@ -19,6 +24,11 @@ export type TranslationKeys =
   | "floatPlaceholder"
   | "multiplier"
   | "save"
+  | "theme"
+  | "systemTheme"
+  | "lightTheme"
+  | "darkTheme"
+  | "language"
   // authentication
   | "signUp"
   | "signIn"

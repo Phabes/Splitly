@@ -17,7 +17,7 @@ export { useLanguageContext } from "./useLanguageContext";
 export { useLoadingContext } from "./useLoadingContext";
 export { usePaging } from "./usePaging";
 export { useSortedSelectData } from "./useSortedSelectData";
-export { useThemeContext } from "./useThemeContext";
+export { useThemeContext, useThemeMode } from "./useThemeContext";
 export { useTranslations } from "./useTranslations";
 
 export default function Index() {

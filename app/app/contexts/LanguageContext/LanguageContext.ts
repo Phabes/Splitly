@@ -3,7 +3,7 @@ import { createContext } from "react";
 
 interface LanguageContextType {
   language: LanguageKeys;
-  setLanguageCode: (lang: LanguageKeys) => Promise<void>;
+  setLanguage: (lang: LanguageKeys) => Promise<void>;
 }
 
 export const LanguageContext = createContext<LanguageContextType | undefined>(
