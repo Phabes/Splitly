@@ -9,7 +9,6 @@ import {
   TouchableOpacity,
 } from "react-native";
 import {
-  useAppNavigation,
   useAuthContext,
   useConfirmContext,
   useThemeContext,
@@ -27,6 +26,7 @@ import {
   GLOBAL_MENU_WIDTH_CLOSE_ANIMATION_DURATION,
 } from "@/app/constants/globalMenu";
 import { TouchableIcon } from "@/app/components/TouchableIcon";
+import { useGlobalMenuNavigation } from "./hooks/useGlobalMenuNavigation";
 
 export interface MenuAction {
   labelKey: TranslationKeys;
@@ -50,8 +50,8 @@ export const GlobalMenu: FC<GlobalMenuProps> = ({
 }) => {
   const { userData, signOut } = useAuthContext();
   const { showConfirm } = useConfirmContext();
-  const navigation = useAppNavigation();
   const translations = useTranslations();
+  const { navigateFromGlobalMenu } = useGlobalMenuNavigation(onClose);
 
   const [renderModal, setRenderModal] = useState(isVisible);
   const slideAnim = useRef(new Animated.Value(MENU_WIDTH)).current;
@@ -142,10 +142,11 @@ export const GlobalMenu: FC<GlobalMenuProps> = ({
             <Scroll gapSize="small">
               <TouchableOpacity
                 style={styles.navItem}
-                onPress={() => {
-                  onClose();
-                  navigation.navigate("UserProfile", { userID: userData!._id });
-                }}
+                onPress={() =>
+                  navigateFromGlobalMenu("UserProfile", {
+                    userID: userData!._id,
+                  })
+                }
               >
                 <Icon
                   icon="User"
@@ -156,10 +157,7 @@ export const GlobalMenu: FC<GlobalMenuProps> = ({
 
               <TouchableOpacity
                 style={styles.navItem}
-                onPress={() => {
-                  onClose();
-                  navigation.navigate("Settings");
-                }}
+                onPress={() => navigateFromGlobalMenu("Settings")}
               >
                 <Icon
                   icon="Cog"

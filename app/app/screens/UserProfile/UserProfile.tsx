@@ -16,9 +16,9 @@ import {
   useTranslations,
 } from "@/app/hooks";
 import { LayoutProvider } from "@/app/providers";
-import { AppStackParamList } from "@/app/navigation/AppNavigation/AppNavigationProps";
 import { getUserProfileCall } from "@/app/services";
 import { UserProfileResponse, UserResult } from "@/app/types";
+import { AppStackParamList } from "@/app/navigation/AppNavigation";
 
 type UserProfileRouteProp = RouteProp<AppStackParamList, "UserProfile">;
 
