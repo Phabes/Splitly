@@ -1,3 +1,5 @@
+import { FC, PropsWithChildren, useEffect, useMemo, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LoadingWrapper } from "@/app/components";
 import { AuthContext } from "@/app/contexts";
 import { useTranslations } from "@/app/hooks";
@@ -8,8 +10,9 @@ import {
   UserResult,
   VerifyUserResponse,
 } from "@/app/types";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { FC, PropsWithChildren, useEffect, useMemo, useState } from "react";
+
+const STORAGE_KEY_USER: string = "userToken";
+const STORAGE_KEY_REFRESH: string = "refreshToken";
 
 type AuthProviderProps = PropsWithChildren;
 
@@ -22,7 +25,7 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true);
 
   const clearSession = async () => {
-    await AsyncStorage.multiRemove(["userToken", "refreshToken"]);
+    await AsyncStorage.multiRemove([STORAGE_KEY_USER, STORAGE_KEY_REFRESH]);
     setUserToken(null);
     setRefreshToken(null);
     setUserData(null);
@@ -39,8 +42,8 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
 
       const data: RefreshUserResponse = await response.json();
 
-      await AsyncStorage.setItem("userToken", data.userToken);
-      await AsyncStorage.setItem("refreshToken", data.refreshToken);
+      await AsyncStorage.setItem(STORAGE_KEY_USER, data.userToken);
+      await AsyncStorage.setItem(STORAGE_KEY_REFRESH, data.refreshToken);
       setUserToken(data.userToken);
       setRefreshToken(data.refreshToken);
       setUserData(data.user);
@@ -59,8 +62,8 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
       try {
         // await clearSession();
         const [userToken, refreshToken] = await Promise.all([
-          AsyncStorage.getItem("userToken"),
-          AsyncStorage.getItem("refreshToken"),
+          AsyncStorage.getItem(STORAGE_KEY_USER),
+          AsyncStorage.getItem(STORAGE_KEY_REFRESH),
         ]);
 
         if (userToken && refreshToken) {
@@ -98,8 +101,8 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
       userData,
       isLoading,
       signIn: async (token: string, refresh: string, user: UserResult) => {
-        await AsyncStorage.setItem("userToken", token);
-        await AsyncStorage.setItem("refreshToken", refresh);
+        await AsyncStorage.setItem(STORAGE_KEY_USER, token);
+        await AsyncStorage.setItem(STORAGE_KEY_REFRESH, refresh);
         setUserToken(token);
         setRefreshToken(refresh);
         setUserData(user);
@@ -108,8 +111,8 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
         await clearSession();
       },
       signUp: async (token: string, refresh: string, user: UserResult) => {
-        await AsyncStorage.setItem("userToken", token);
-        await AsyncStorage.setItem("refreshToken", refresh);
+        await AsyncStorage.setItem(STORAGE_KEY_USER, token);
+        await AsyncStorage.setItem(STORAGE_KEY_REFRESH, refresh);
         setUserToken(token);
         setRefreshToken(refresh);
         setUserData(user);

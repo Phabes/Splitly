@@ -11,6 +11,11 @@
   "floatPlaceholder": "0.00",
   "multiplier": "×",
   "save": "Zapisz",
+  "theme": "Motyw",
+  "systemTheme": "Systemowy",
+  "lightTheme": "Jasny",
+  "darkTheme": "Ciemny",
+  "language": "Język",
 
   "signUp": "Załóż konto",
   "signIn": "Zaloguj się",

@@ -1,4 +1,15 @@
 import { StyleProp, TextStyle } from "react-native";
+import { TranslationKeys } from "./translations";
+
+export const SUPPORTED_THEMES = ["system", "light", "dark"] as const;
+
+export type ThemeMode = (typeof SUPPORTED_THEMES)[number];
+
+export const THEME_LABELS: Record<ThemeMode, TranslationKeys> = {
+  system: "systemTheme",
+  light: "lightTheme",
+  dark: "darkTheme",
+};
 
 export type TypographyKeys =
   | "header-large"

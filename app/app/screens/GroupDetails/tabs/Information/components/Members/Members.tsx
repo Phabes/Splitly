@@ -1,3 +1,5 @@
+import { FC, useEffect } from "react";
+import { DeviceEventEmitter, StyleSheet, View } from "react-native";
 import {
   Button,
   FloatingMenu,
@@ -10,7 +12,6 @@ import {
 import {
   useAppNavigation,
   useAuthContext,
-  useAuthenticatedApi,
   useConfirmContext,
   useGroupContext,
   useThemeContext,
@@ -18,8 +19,6 @@ import {
 } from "@/app/hooks";
 import { GroupMemberResult, MenuOption } from "@/app/types";
 import { formatTranslation } from "@/app/utils";
-import { FC, useEffect } from "react";
-import { DeviceEventEmitter, StyleSheet, View } from "react-native";
 import {
   useLoadMembers,
   useRemoveMember,
@@ -165,7 +164,7 @@ export const Members: FC = () => {
     <View style={styles.tabContainer}>
       <View style={styles.headerRow}>
         <Typography
-          text="Members"
+          text={translations["members"]}
           variant="header-small"
         />
 

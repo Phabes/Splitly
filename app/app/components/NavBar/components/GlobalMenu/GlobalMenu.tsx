@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import {
+  useAppNavigation,
   useAuthContext,
   useConfirmContext,
   useThemeContext,
@@ -49,6 +50,7 @@ export const GlobalMenu: FC<GlobalMenuProps> = ({
 }) => {
   const { userData, signOut } = useAuthContext();
   const { showConfirm } = useConfirmContext();
+  const navigation = useAppNavigation();
   const translations = useTranslations();
 
   const [renderModal, setRenderModal] = useState(isVisible);
@@ -142,6 +144,7 @@ export const GlobalMenu: FC<GlobalMenuProps> = ({
                 style={styles.navItem}
                 onPress={() => {
                   onClose();
+                  navigation.navigate("Settings");
                 }}
               >
                 <Icon

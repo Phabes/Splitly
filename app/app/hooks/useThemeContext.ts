@@ -1,12 +1,13 @@
 import { useContext } from "react";
-import { ThemeContext } from "../contexts";
+import { ThemeContext } from "@/app/contexts";
 
 export const useThemeContext = () => {
-  const context = useContext(ThemeContext);
-  if (context === undefined) {
-    throw new Error("useThemeContext must be used within a ThemeProvider");
-  }
-  return context;
+  return useContext(ThemeContext).theme;
 };
 
-export default useThemeContext;
+export const useThemeMode = () => {
+  const { themeMode, setThemeMode } = useContext(ThemeContext);
+  return { themeMode, setThemeMode };
+};
+
+export default { useThemeContext, useThemeMode };

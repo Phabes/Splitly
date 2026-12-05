@@ -1,6 +1,7 @@
 export {
   SUPPORTED_LANGUAGES,
   LanguageKeys,
+  LANGUAGE_LABELS,
   TranslationKeys,
   translations,
 } from "./translations";

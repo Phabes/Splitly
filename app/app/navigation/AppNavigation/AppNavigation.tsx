@@ -6,6 +6,7 @@ import {
   FriendRequests,
   GroupDetails,
   GroupRequests,
+  Settings,
 } from "@/app/screens";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { AppStackParamList } from "./AppNavigationProps";
@@ -26,6 +27,10 @@ export const AppNavigation = () => {
       <Stack.Screen
         name="MainTabs"
         component={MainTabNavigation}
+      />
+      <Stack.Screen
+        name="Settings"
+        component={Settings}
       />
       <Stack.Screen
         name="AddFriend"
