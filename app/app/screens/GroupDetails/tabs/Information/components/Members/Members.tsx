@@ -164,7 +164,7 @@ export const Members: FC = () => {
     <View style={styles.tabContainer}>
       <View style={styles.headerRow}>
         <Typography
-          text="Members"
+          text={translations["members"]}
           variant="header-small"
         />
 
