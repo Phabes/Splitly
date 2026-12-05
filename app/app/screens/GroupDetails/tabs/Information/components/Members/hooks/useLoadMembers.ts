@@ -1,5 +1,6 @@
 import { useAuthenticatedApi, useGroupContext } from "@/app/hooks";
 import { getGroupMembersCall } from "@/app/services";
+import { GroupMembersResponse } from "@/app/types";
 import { useCallback, useState } from "react";
 
 export const useLoadMembers = () => {
@@ -16,9 +17,9 @@ export const useLoadMembers = () => {
       setIsRefreshing(true);
       try {
         const response = await request(getGroupMembersCall, groupID);
-        const data = await response.json();
+        const data: GroupMembersResponse = await response.json();
 
-        if (response.ok && Array.isArray(data.members)) {
+        if (response.ok) {
           setGroupMembers(data.members);
         }
       } finally {

@@ -1,8 +1,10 @@
 import { Response } from "express";
-import { validCurrency } from "@/utils/validCurrency.ts";
 import mongoose from "mongoose";
-import User from "@/models/user.ts";
+import Friend from "@/models/friend.ts";
 import Group from "@/models/group.ts";
+import User from "@/models/user.ts";
+import { validCurrency } from "@/utils/validCurrency.ts";
+import { extractSingleParam } from "@/utils/extractSingleParam.ts";
 import {
   AddGroupMembersBody,
   AuthRequest,
@@ -24,11 +26,6 @@ import {
   SearchGroupRequestsBody,
   UpdateMemberRoleBody,
 } from "@/types/index.ts";
-import Friend from "@/models/friend.ts";
-
-const extractSingleParam = (
-  param: string | string[] | undefined,
-): string | undefined => (Array.isArray(param) ? param[0] : param);
 
 const formatGroupMembers = (group: GroupDocument): FormattedGroupMember[] =>
   group.members.map((member: IGroupMember): FormattedGroupMember => {

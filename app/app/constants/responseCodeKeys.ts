@@ -28,6 +28,10 @@ export type ResponseCodeKeys =
   | "post/signIn/fieldsValidationError"
   | "post/signIn/success"
   | "post/signIn/error"
+  | "get/getUserProfile/invalidID"
+  | "get/getUserProfile/notFound"
+  | "get/getUserProfile/success"
+  | "get/getUserProfile/error"
   // controllers/friends
   | "post/searchFriendSuggestions/success"
   | "post/searchFriendSuggestions/error"

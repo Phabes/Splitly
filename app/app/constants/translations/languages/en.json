@@ -2,7 +2,6 @@
   "loading": "Loading",
   "sentBy": "Sent by",
   "fieldRequired": "Required",
-  "settings": "Settings",
   "searching": "Searching",
   "selected": "Selected",
   "cancel": "Cancel",
@@ -11,6 +10,8 @@
   "floatPlaceholder": "0.00",
   "multiplier": "×",
   "save": "Save",
+
+  "settings": "Settings",
   "theme": "Theme",
   "systemTheme": "System",
   "lightTheme": "Light",
@@ -30,6 +31,8 @@
   "userNotFound": "User doesn't exist",
   "invalidPassword": "Wrong password",
   "signOutQuestion": "Are you sure you want to sign out?",
+  "profile": "Profile",
+  "accountDetails": "Account details",
 
   "email": "Email",
   "username": "Username",

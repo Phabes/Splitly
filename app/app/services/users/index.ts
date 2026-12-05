@@ -1,3 +1,4 @@
+export { getUserProfileCall } from "./getUserProfileCall";
 export { refreshCall } from "./refreshCall";
 export { signInCall } from "./signInCall";
 export { signUpCall } from "./signUpCall";

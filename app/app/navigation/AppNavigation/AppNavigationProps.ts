@@ -10,6 +10,9 @@ export type TabParamList = {
 export type AppStackParamList = {
   MainTabs: NavigatorScreenParams<TabParamList>;
   Settings: undefined;
+  UserProfile: {
+    userID: string;
+  };
   AddFriend: undefined;
   FriendRequests: undefined;
   CreateGroup: undefined;

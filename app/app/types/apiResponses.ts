@@ -39,6 +39,10 @@ export type SignInFailResponse = ResponseMessage & {
   }>;
 };
 
+export type UserProfileResponse = ResponseMessage & {
+  user: UserResult;
+};
+
 export type CurrencyListResponse = ResponseMessage & {
   currencies: Currency[];
 };

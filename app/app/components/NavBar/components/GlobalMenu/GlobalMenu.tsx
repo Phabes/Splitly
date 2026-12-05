@@ -144,6 +144,20 @@ export const GlobalMenu: FC<GlobalMenuProps> = ({
                 style={styles.navItem}
                 onPress={() => {
                   onClose();
+                  navigation.navigate("UserProfile", { userID: userData!._id });
+                }}
+              >
+                <Icon
+                  icon="User"
+                  color="text-primary"
+                />
+                <Typography text={translations["profile"]} />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.navItem}
+                onPress={() => {
+                  onClose();
                   navigation.navigate("Settings");
                 }}
               >
