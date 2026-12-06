@@ -16,16 +16,16 @@ import {
   useTranslations,
 } from "@/app/hooks";
 import { LayoutProvider } from "@/app/providers";
+import { AppStackParamList } from "@/app/navigation/AppNavigation/AppNavigationProps";
 import { getUserProfileCall } from "@/app/services";
 import { UserProfileResponse, UserResult } from "@/app/types";
-import { AppStackParamList } from "@/app/navigation/AppNavigation";
 
 type UserProfileRouteProp = RouteProp<AppStackParamList, "UserProfile">;
 
 export const UserProfile: FC = () => {
   const navigation = useAppNavigation();
   const route = useRoute<UserProfileRouteProp>();
-  const { userData } = useAuthContext();
+  const { userData, performUserDataRefresh } = useAuthContext();
   const request = useAuthenticatedApi();
   const translations = useTranslations();
   const styles = useStyles();
@@ -34,35 +34,31 @@ export const UserProfile: FC = () => {
   const isOwnProfile = userID === userData?._id;
 
   const [fetchedUser, setFetchedUser] = useState<UserResult | null>(null);
-  const [isLoading, setIsLoading] = useState(!isOwnProfile);
+  const [isLoading, setIsLoading] = useState(true);
 
   const loadUserProfile = useCallback(async () => {
-    if (isOwnProfile) {
-      return;
-    }
-
     setIsLoading(true);
 
     try {
       const response = await request(getUserProfileCall, userID);
-      const data: UserProfileResponse = await response.json();
 
       if (response.ok) {
-        setFetchedUser(data.user);
+        const data: UserProfileResponse = await response.json();
+
+        if (isOwnProfile) {
+          performUserDataRefresh(data.user);
+        } else {
+          setFetchedUser(data.user);
+        }
       }
     } finally {
       setIsLoading(false);
     }
-  }, [isOwnProfile, request, userID]);
+  }, [isOwnProfile, performUserDataRefresh, request, userID]);
 
   useEffect(() => {
-    if (isOwnProfile) {
-      setIsLoading(false);
-      return;
-    }
-
     loadUserProfile();
-  }, [isOwnProfile, loadUserProfile]);
+  }, [userID]);
 
   const activeUser = isOwnProfile ? userData : fetchedUser;
   const displayUsername = activeUser?.username ?? "";
@@ -80,7 +76,7 @@ export const UserProfile: FC = () => {
       <LoadingWrapper isLoading={isLoading}>
         <View style={styles.container}>
           <Scroll
-            manualTopRefresh={!isOwnProfile}
+            manualTopRefresh={true}
             isRefreshing={isLoading}
             onRefresh={loadUserProfile}
           >

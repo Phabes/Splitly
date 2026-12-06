@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useAuthContext, useFormData, useTranslations } from "@/app/hooks";
 import { signUpCall } from "@/app/services";
 import { ResponseMessage, SignInResponse } from "@/app/types";
@@ -7,7 +8,6 @@ import {
   validateRepeatedPassword,
   validateUsername,
 } from "@/app/utils";
-import { useState } from "react";
 
 type SignUpFailResponse = ResponseMessage & {
   errorFields: Array<{
@@ -27,13 +27,6 @@ export const useSignUpData = () => {
   const repeatedPasswordField = useFormData();
 
   const [isLoading, setIsLoading] = useState(false);
-
-  const clearAllErrors = () => {
-    emailField.setError(undefined);
-    usernameField.setError(undefined);
-    passwordField.setError(undefined);
-    repeatedPasswordField.setError(undefined);
-  };
 
   const validateSignUp = () => {
     const emailError = validateEmail(emailField.value);
@@ -66,7 +59,6 @@ export const useSignUpData = () => {
 
   const handleSignUp = async () => {
     setIsLoading(true);
-    // clearAllErrors();
     const isError = validateSignUp();
     if (isError) {
       setIsLoading(false);

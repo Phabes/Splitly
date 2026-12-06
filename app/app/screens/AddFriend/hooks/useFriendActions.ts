@@ -1,4 +1,5 @@
 import {
+  useAppNavigation,
   useAuthenticatedApi,
   useLoadingContext,
   useTranslations,
@@ -12,6 +13,7 @@ export const useFriendActions = (
 ) => {
   const request = useAuthenticatedApi();
   const { showLoading, hideLoading } = useLoadingContext();
+  const navigation = useAppNavigation();
   const translations = useTranslations();
 
   const handleAddFriend = async (userID: string) => {
@@ -43,7 +45,7 @@ export const useFriendActions = (
   };
 
   const handleShowUserProfile = (userID: string) => {
-    console.log("Show user profile:", userID);
+    navigation.navigate("UserProfile", { userID });
   };
 
   return {
