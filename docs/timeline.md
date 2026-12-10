@@ -38,7 +38,7 @@ This document tracks the progress of features, bugs, and overall app development
 
 | Task / Feature                                                                      | Status |
 | :---------------------------------------------------------------------------------- | :----: |
-| Add group detail screen & refreshed group details UI                                |   ✅   |
+| Refresh group details UI                                                            |   ✅   |
 | Add global menu, floating menu, and confirmation popup                              |   ✅   |
 | Enhance `ListItem` for flexible content & add pull-to-refresh / auto bottom refresh |   ✅   |
 | Add bottom nav create action                                                        |   ✅   |
