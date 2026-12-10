@@ -1,11 +1,17 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { AppStackParamList } from "./AppNavigationProps";
-import { TabNavigation } from "../TabNavigation";
+import { MainTabNavigation } from "../MainTabNavigation";
 import {
   AddFriend,
   AddMembers,
+  CreateBill,
   CreateGroup,
+  EditGroup,
   FriendRequests,
+  GroupDetails,
+  GroupRequests,
+  Settings,
+  UserProfile,
 } from "@/app/screens";
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
@@ -13,12 +19,23 @@ const Stack = createNativeStackNavigator<AppStackParamList>();
 export const AppNavigation = () => {
   return (
     <Stack.Navigator
-      screenOptions={{ headerShown: false }}
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: "transparent" },
+      }}
       initialRouteName="MainTabs"
     >
       <Stack.Screen
         name="MainTabs"
-        component={TabNavigation}
+        component={MainTabNavigation}
+      />
+      <Stack.Screen
+        name="Settings"
+        component={Settings}
+      />
+      <Stack.Screen
+        name="UserProfile"
+        component={UserProfile}
       />
       <Stack.Screen
         name="AddFriend"
@@ -35,6 +52,22 @@ export const AppNavigation = () => {
       <Stack.Screen
         name="AddMembers"
         component={AddMembers}
+      />
+      <Stack.Screen
+        name="GroupRequests"
+        component={GroupRequests}
+      />
+      <Stack.Screen
+        name="GroupDetails"
+        component={GroupDetails}
+      />
+      <Stack.Screen
+        name="EditGroup"
+        component={EditGroup}
+      />
+      <Stack.Screen
+        name="CreateBill"
+        component={CreateBill}
       />
     </Stack.Navigator>
   );

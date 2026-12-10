@@ -1,18 +1,25 @@
 import { GROUPS_SEARCH_DELAY } from "@/app/constants/pagination";
-import { useAppNavigation, useAuthenticatedApi, usePaging } from "@/app/hooks";
-import { TabParamList } from "@/app/navigation/AppNavigation/AppNavigationProps";
+import { useAuthenticatedApi, usePaging } from "@/app/hooks";
 import { getGroupListCall } from "@/app/services";
-import { GroupResult, GroupsResponse, ResponseMessage } from "@/app/types";
-import { useCallback, useEffect, useState } from "react";
+import {
+  GroupDetailsResult,
+  GroupResult,
+  GroupsResponse,
+  ResponseMessage,
+} from "@/app/types";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { DeviceEventEmitter } from "react-native";
 
 export const useGroupsData = () => {
   const [searchValue, setSearchValue] = useState("");
   const [groups, setGroups] = useState<GroupResult[]>([]);
   const [isSearching, setIsSearching] = useState(true);
+  const [pendingRequestsCount, setPendingRequestsCount] = useState(0);
 
   const request = useAuthenticatedApi();
   const { isLoadingMore, setIsLoadingMore, hasMore, setHasMore } = usePaging();
+
+  const latestSearchValueRef = useRef(searchValue);
 
   const fetchGroups = useCallback(
     async (
@@ -29,9 +36,13 @@ export const useGroupsData = () => {
       try {
         const response = await request(
           getGroupListCall,
-          groupIDs,
           currentSearchValue,
+          groupIDs,
         );
+        if (isInitial && currentSearchValue !== latestSearchValueRef.current) {
+          return;
+        }
+
         if (response.ok) {
           const result: GroupsResponse = await response.json();
 
@@ -46,16 +57,19 @@ export const useGroupsData = () => {
             }
             setHasMore(false);
           }
+          setPendingRequestsCount(result.pendingRequestsCount);
         } else {
           const data: ResponseMessage = await response.json();
           throw new Error(data.message);
         }
       } catch (error) {
-        // Groups fetch failed
+        // Error during fetching groups
         console.error(error);
       } finally {
         if (isInitial) {
-          setIsSearching(false);
+          if (currentSearchValue === latestSearchValueRef.current) {
+            setIsSearching(false);
+          }
         } else {
           setIsLoadingMore(false);
         }
@@ -65,6 +79,7 @@ export const useGroupsData = () => {
   );
 
   useEffect(() => {
+    latestSearchValueRef.current = searchValue;
     setIsSearching(true);
 
     const delayDebounceFn = setTimeout(() => {
@@ -78,36 +93,59 @@ export const useGroupsData = () => {
     setSearchValue(text);
   };
 
-  const loadMoreGroups = async () => {
-    if (isLoadingMore || isSearching || !hasMore) {
-      return;
-    }
+  const loadGroups = useCallback(
+    async (isRefresh: boolean = false) => {
+      if (isSearching) {
+        return;
+      }
 
-    const groupRecordIDs = groups.map((f) => f._id);
-    await fetchGroups(groupRecordIDs, false, searchValue);
-  };
+      if (isRefresh) {
+        await fetchGroups([], true, searchValue);
+        return;
+      }
 
-  const forceLoadMore = useCallback(async () => {
-    if (isLoadingMore || isSearching) {
-      return;
-    }
-
-    const friendRecordIDs = groups.map((f) => f._id);
-    await fetchGroups(friendRecordIDs, false, searchValue);
-  }, [isLoadingMore, isSearching, groups, fetchGroups, searchValue]);
+      const groupRecordIDs = groups.map((f) => f._id);
+      await fetchGroups(groupRecordIDs, false, searchValue);
+    },
+    [isSearching, groups, fetchGroups, searchValue, setHasMore],
+  );
 
   useEffect(() => {
     const subscription = DeviceEventEmitter.addListener(
       "refreshGroupList",
       () => {
-        forceLoadMore();
+        loadGroups(true);
       },
     );
 
     return () => {
       subscription.remove();
     };
-  }, [forceLoadMore]);
+  }, [loadGroups]);
+
+  useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener(
+      "refreshGroupDetails",
+      (groupDetails: GroupDetailsResult) => {
+        setGroups((prevGroups) =>
+          prevGroups.map((group) => {
+            if (group._id === groupDetails._id) {
+              return {
+                ...group,
+                name: groupDetails.name,
+                description: groupDetails.description,
+              };
+            }
+            return group;
+          }),
+        );
+      },
+    );
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
 
   return {
     searchValue,
@@ -116,8 +154,8 @@ export const useGroupsData = () => {
     hasMore,
     isSearching,
     isLoadingMore,
-    loadMoreGroups,
-    forceLoadMore,
+    loadGroups,
+    pendingRequestsCount,
   };
 };
 

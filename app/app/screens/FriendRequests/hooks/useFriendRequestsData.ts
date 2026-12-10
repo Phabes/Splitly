@@ -43,7 +43,7 @@ export const useFriendRequestsData = () => {
           throw new Error(data.message);
         }
       } catch (error) {
-        // Friend requests search failed
+        // Error during friend requests search
         console.error(error);
       } finally {
         if (isInitial) {
@@ -60,29 +60,25 @@ export const useFriendRequestsData = () => {
     fetchRequests([], true);
   }, [fetchRequests]);
 
-  const loadMoreFriendRequests = async () => {
-    if (isLoadingMore || isSearching || !hasMore) {
-      return;
-    }
+  const loadFriendRequests = useCallback(
+    async (isRefresh: boolean = false) => {
+      if (isSearching) {
+        return;
+      }
 
-    const friendRequestIDs = friendRequests.map(
-      (friendRequest) => friendRequest._id,
-    );
+      if (isRefresh) {
+        await fetchRequests([], true);
+        return;
+      }
 
-    await fetchRequests(friendRequestIDs, false);
-  };
+      const friendRequestIDs = friendRequests.map(
+        (friendRequest) => friendRequest._id,
+      );
 
-  const forceLoadMore = useCallback(async () => {
-    if (isLoadingMore || isSearching) {
-      return;
-    }
-
-    const friendRequestIDs = friendRequests.map(
-      (friendRequest) => friendRequest._id,
-    );
-
-    await fetchRequests(friendRequestIDs, false);
-  }, [isLoadingMore, isSearching, friendRequests, fetchRequests]);
+      await fetchRequests(friendRequestIDs, false);
+    },
+    [isSearching, friendRequests, fetchRequests],
+  );
 
   return {
     friendRequests,
@@ -90,8 +86,7 @@ export const useFriendRequestsData = () => {
     hasMore,
     isSearching,
     isLoadingMore,
-    loadMoreFriendRequests,
-    forceLoadMore,
+    loadFriendRequests,
   };
 };
 

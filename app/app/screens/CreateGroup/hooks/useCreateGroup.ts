@@ -6,7 +6,7 @@ import {
   useTranslations,
 } from "@/app/hooks";
 import { createGroupCall } from "@/app/services";
-import { ResponseMessage } from "@/app/types";
+import { ResponseMessage, SimpleUser } from "@/app/types";
 
 import { fieldRequiredValidation } from "@/app/utils";
 import { useEffect, useState } from "react";
@@ -14,21 +14,22 @@ import { DeviceEventEmitter } from "react-native";
 
 export const useCreateGroup = () => {
   const translations = useTranslations();
-  const request = useAuthenticatedApi();
   const navigation = useAppNavigation();
+  const request = useAuthenticatedApi();
   const { showLoading, hideLoading } = useLoadingContext();
 
   const nameField = useFormData();
   const descriptionField = useFormData();
   const currencyField = useFormData();
+  const iconField = useFormData();
 
-  const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
+  const [selectedMembers, setSelectedMembers] = useState<SimpleUser[]>([]);
 
   useEffect(() => {
     const subscription = DeviceEventEmitter.addListener(
       "onMembersSelected",
-      (ids: string[]) => {
-        setSelectedMembers(ids);
+      (selectedMembers: SimpleUser[]) => {
+        setSelectedMembers(selectedMembers);
       },
     );
 
@@ -39,7 +40,8 @@ export const useCreateGroup = () => {
 
   const goToAddMembers = () => {
     navigation.navigate("AddMembers", {
-      initialSelectedMembers: selectedMembers,
+      returnEvent: "onMembersSelected",
+      initialSelectedUsers: selectedMembers,
     });
   };
 
@@ -47,6 +49,7 @@ export const useCreateGroup = () => {
     const nameError = fieldRequiredValidation(nameField.value);
     const descriptionError = fieldRequiredValidation(descriptionField.value);
     const currencyError = fieldRequiredValidation(currencyField.value);
+    const iconError = fieldRequiredValidation(iconField.value);
 
     nameField.setError(nameError ? translations[nameError] : undefined);
     descriptionField.setError(
@@ -55,17 +58,20 @@ export const useCreateGroup = () => {
     currencyField.setError(
       currencyError ? translations[currencyError] : undefined,
     );
+    iconField.setError(iconError ? translations[iconError] : undefined);
 
     const isError =
       nameError !== undefined ||
       descriptionError !== undefined ||
-      currencyError !== undefined;
+      currencyError !== undefined ||
+      iconError !== undefined;
 
     return isError;
   };
 
   const handleCreateGroup = async () => {
     showLoading(translations["creatingGroup"]);
+
     const isError = validateAddGroup();
     if (isError) {
       hideLoading();
@@ -73,12 +79,15 @@ export const useCreateGroup = () => {
     }
 
     try {
+      const members = selectedMembers.map((member) => member._id);
+
       const response = await request(
         createGroupCall,
         nameField.value,
         descriptionField.value,
         currencyField.value,
-        selectedMembers,
+        iconField.value,
+        members,
       );
       if (response.ok) {
         DeviceEventEmitter.emit("refreshGroupList");
@@ -88,7 +97,7 @@ export const useCreateGroup = () => {
         throw new Error(data.message);
       }
     } catch (error) {
-      // Creating group error
+      // Error during creating group
       console.error(error);
     } finally {
       hideLoading();
@@ -99,6 +108,8 @@ export const useCreateGroup = () => {
     nameField,
     descriptionField,
     currencyField,
+    iconField,
+    selectedMembers,
     handleCreateGroup,
     goToAddMembers,
   };

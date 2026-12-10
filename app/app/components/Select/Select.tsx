@@ -1,12 +1,8 @@
-import React, { FC, useCallback, useEffect, useState } from "react";
-import {
-  faChevronDown,
-  faChevronUp,
-  faSearch,
-} from "@fortawesome/free-solid-svg-icons";
+import { FC, useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Typography } from "../Typography/Typography";
 import { Dropdown } from "react-native-element-dropdown";
+import CountryFlag from "react-native-country-flag";
 import { useThemeContext } from "@/app/hooks";
 import { Icon } from "../Icon";
 import { AppTheme } from "@/app/constants/theme";
@@ -22,6 +18,7 @@ export type SelectProps = {
   searchPlaceholder?: string;
   variant?: "default" | "error";
   activeSearch?: boolean;
+  showFlag?: boolean;
 };
 
 export const Select: FC<SelectProps> = ({
@@ -33,6 +30,8 @@ export const Select: FC<SelectProps> = ({
   searchPlaceholder = "",
   variant = "default",
   activeSearch = false,
+
+  showFlag = false,
 }) => {
   const theme = useThemeContext();
   const [type, setType] = useState<SelectProps["variant"] | "active">(variant);
@@ -69,6 +68,16 @@ export const Select: FC<SelectProps> = ({
         onSelect(item.value);
         onBlurInput();
       }}
+      autoScroll={false}
+      renderLeftIcon={() =>
+        showFlag && value ? (
+          <CountryFlag
+            isoCode={value}
+            size={18}
+            style={styles.selectedFlag}
+          />
+        ) : null
+      }
       renderItem={(item: SelectData) => {
         const background =
           value !== item.value ? "background-primary" : "text-success";
@@ -80,8 +89,15 @@ export const Select: FC<SelectProps> = ({
               { backgroundColor: theme.colors[background] },
             ]}
           >
+            {showFlag && (
+              <CountryFlag
+                isoCode={item.value}
+                size={18}
+                style={styles.listFlag}
+              />
+            )}
             <Typography
-              variant="body-large"
+              variant="body-small"
               text={item.label}
               color={disabled ? "background-disabled" : "text-primary"}
             />
@@ -93,7 +109,7 @@ export const Select: FC<SelectProps> = ({
       activeColor="transparent"
       renderRightIcon={() => (
         <Icon
-          icon={type === "active" ? faChevronUp : faChevronDown}
+          icon={type === "active" ? "ChevronUp" : "ChevronDown"}
           size="large"
           color={disabled ? "text-disabled" : "text-primary"}
         />
@@ -109,7 +125,7 @@ export const Select: FC<SelectProps> = ({
                 setSearchQuery(text);
                 onSearch(text);
               }}
-              beginIcon={faSearch}
+              beginIcon="Search"
               allowClear={true}
             />
           </View>
@@ -144,7 +160,6 @@ const useStyles = (
       borderRadius: theme.spacing(2),
     },
     placeholder: {
-      textTransform: "capitalize",
       color: theme.colors[placeholderText],
     },
     optionsContainer: {
@@ -152,6 +167,9 @@ const useStyles = (
       backgroundColor: theme.colors["background-secondary"],
     },
     option: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: theme.spacing(3),
       marginTop: 1,
       padding: theme.spacing(2),
       borderRadius: theme.spacing(2),
@@ -161,6 +179,13 @@ const useStyles = (
     },
     search: {
       marginBottom: theme.spacing(2),
+    },
+    selectedFlag: {
+      marginRight: theme.spacing(2),
+      borderRadius: theme.spacing(1),
+    },
+    listFlag: {
+      borderRadius: theme.spacing(1),
     },
   });
 };

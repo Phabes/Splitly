@@ -1,4 +1,5 @@
 import {
+  useAppNavigation,
   useAuthenticatedApi,
   useLoadingContext,
   useTranslations,
@@ -12,6 +13,7 @@ export const useFriendRequestActions = (
 ) => {
   const request = useAuthenticatedApi();
   const { showLoading, hideLoading } = useLoadingContext();
+  const navigation = useAppNavigation();
   const translations = useTranslations();
 
   const handleAcceptFriendRequest = async (friendRequestID: string) => {
@@ -37,7 +39,7 @@ export const useFriendRequestActions = (
         throw new Error(data.message);
       }
     } catch (error) {
-      // Accepting friend request failed
+      // Error during accepting friend request
       console.error(error);
     } finally {
       hideLoading();
@@ -67,7 +69,7 @@ export const useFriendRequestActions = (
         throw new Error(data.message);
       }
     } catch (error) {
-      // Rejecting friend request failed
+      // Error during rejecting friend request
       console.error(error);
     } finally {
       hideLoading();
@@ -75,7 +77,7 @@ export const useFriendRequestActions = (
   };
 
   const handleShowUserProfile = (userID: string) => {
-    console.log("Show user profile:", userID);
+    navigation.navigate("UserProfile", { userID });
   };
 
   return {

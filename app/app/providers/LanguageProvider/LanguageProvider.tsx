@@ -7,26 +7,27 @@ import { FC, PropsWithChildren, useEffect, useMemo, useState } from "react";
 import { LanguageContext } from "@/app/contexts";
 import { LoadingWrapper } from "@/app/components";
 
+const STORAGE_KEY: string = "appLanguage";
 const defaultLanguage: LanguageKeys = "en";
 
 type LanguageProviderProps = PropsWithChildren;
 
 export const LanguageProvider: FC<LanguageProviderProps> = ({ children }) => {
-  const [language, setLanguage] = useState<LanguageKeys>(defaultLanguage);
+  const [language, setLanguageState] = useState<LanguageKeys>(defaultLanguage);
   const [isLoading, setIsLoading] = useState(true);
 
-  const setLanguageCode = async (lang: LanguageKeys) => {
-    setLanguage(lang);
-    await AsyncStorage.setItem("appLanguage", lang);
+  const setLanguage = async (lang: LanguageKeys) => {
+    setLanguageState(lang);
+    await AsyncStorage.setItem(STORAGE_KEY, lang);
   };
 
   useEffect(() => {
     const bootstrapAsync = async () => {
       let storageLanguage: string | null = null;
       try {
-        storageLanguage = await AsyncStorage.getItem("appLanguage");
+        storageLanguage = await AsyncStorage.getItem(STORAGE_KEY);
       } catch (error) {
-        // Failed to restore language from storage
+        // Error during language restore from storage
         console.error(error);
       } finally {
         const finalLanguage =
@@ -34,7 +35,7 @@ export const LanguageProvider: FC<LanguageProviderProps> = ({ children }) => {
           (SUPPORTED_LANGUAGES as readonly string[]).includes(storageLanguage)
             ? (storageLanguage as LanguageKeys)
             : defaultLanguage;
-        setLanguage(finalLanguage);
+        setLanguageState(finalLanguage);
         setIsLoading(false);
       }
     };
@@ -45,7 +46,7 @@ export const LanguageProvider: FC<LanguageProviderProps> = ({ children }) => {
   const contextValue = useMemo(
     () => ({
       language,
-      setLanguageCode,
+      setLanguage,
     }),
     [language, isLoading],
   );

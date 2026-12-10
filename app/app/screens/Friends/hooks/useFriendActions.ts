@@ -1,6 +1,10 @@
+import { useAppNavigation } from "@/app/hooks";
+
 export const useFriendActions = () => {
+  const navigation = useAppNavigation();
+
   const handleShowUserProfile = (userID: string) => {
-    console.log("Show user profile:", userID);
+    navigation.navigate("UserProfile", { userID });
   };
 
   return {

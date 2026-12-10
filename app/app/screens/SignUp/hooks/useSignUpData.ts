@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useAuthContext, useFormData, useTranslations } from "@/app/hooks";
 import { signUpCall } from "@/app/services";
 import { ResponseMessage, SignInResponse } from "@/app/types";
@@ -7,7 +8,6 @@ import {
   validateRepeatedPassword,
   validateUsername,
 } from "@/app/utils";
-import { useState } from "react";
 
 type SignUpFailResponse = ResponseMessage & {
   errorFields: Array<{
@@ -27,14 +27,6 @@ export const useSignUpData = () => {
   const repeatedPasswordField = useFormData();
 
   const [isLoading, setIsLoading] = useState(false);
-  const [loadingText, setLoadingText] = useState(translations["loading"]);
-
-  const clearAllErrors = () => {
-    emailField.setError(undefined);
-    usernameField.setError(undefined);
-    passwordField.setError(undefined);
-    repeatedPasswordField.setError(undefined);
-  };
 
   const validateSignUp = () => {
     const emailError = validateEmail(emailField.value);
@@ -67,7 +59,6 @@ export const useSignUpData = () => {
 
   const handleSignUp = async () => {
     setIsLoading(true);
-    // clearAllErrors();
     const isError = validateSignUp();
     if (isError) {
       setIsLoading(false);
@@ -83,10 +74,10 @@ export const useSignUpData = () => {
 
       if (response.ok) {
         const data: SignInResponse = await response.json();
-        await signUp(data.userToken, data.refreshToken);
+        await signUp(data.userToken, data.refreshToken, data.user);
       } else if (response.status === 400) {
         const data: SignUpFailResponse = await response.json();
-        if (data.code === "signUp/fieldsValidationError") {
+        if (data.code === "post/signUp/fieldsValidationError") {
           data.errorFields.forEach((errorField) => {
             if (
               errorField.field === "email" &&
@@ -106,7 +97,7 @@ export const useSignUpData = () => {
         throw new Error(data.message);
       }
     } catch (error) {
-      // Sign up error
+      // Error during sign up
       console.error(error);
     } finally {
       setIsLoading(false);
@@ -115,7 +106,6 @@ export const useSignUpData = () => {
 
   return {
     isLoading,
-    loadingText,
     emailField,
     usernameField,
     passwordField,

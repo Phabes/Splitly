@@ -2,16 +2,19 @@ import { FRIENDS_SEARCH_DELAY } from "@/app/constants/pagination";
 import { useAuthenticatedApi, usePaging } from "@/app/hooks";
 import { getFriendListCall } from "@/app/services";
 import { FriendsResponse, FriendResult, ResponseMessage } from "@/app/types";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { DeviceEventEmitter } from "react-native";
 
 export const useFriendsData = () => {
   const [searchValue, setSearchValue] = useState("");
   const [friends, setFriends] = useState<FriendResult[]>([]);
   const [isSearching, setIsSearching] = useState(true);
+  const [pendingRequestsCount, setPendingRequestsCount] = useState(0);
 
   const request = useAuthenticatedApi();
   const { isLoadingMore, setIsLoadingMore, hasMore, setHasMore } = usePaging();
+
+  const latestSearchValueRef = useRef(searchValue);
 
   const fetchFriends = useCallback(
     async (
@@ -28,9 +31,12 @@ export const useFriendsData = () => {
       try {
         const response = await request(
           getFriendListCall,
-          friendIDs,
           currentSearchValue,
+          friendIDs,
         );
+        if (isInitial && currentSearchValue !== latestSearchValueRef.current) {
+          return;
+        }
 
         if (response.ok) {
           const result: FriendsResponse = await response.json();
@@ -46,16 +52,19 @@ export const useFriendsData = () => {
             }
             setHasMore(false);
           }
+          setPendingRequestsCount(result.pendingRequestsCount);
         } else {
           const data: ResponseMessage = await response.json();
           throw new Error(data.message);
         }
       } catch (error) {
-        // Friends fetch failed
+        // Error during fetching friends
         console.error(error);
       } finally {
         if (isInitial) {
-          setIsSearching(false);
+          if (currentSearchValue === latestSearchValueRef.current) {
+            setIsSearching(false);
+          }
         } else {
           setIsLoadingMore(false);
         }
@@ -65,6 +74,7 @@ export const useFriendsData = () => {
   );
 
   useEffect(() => {
+    latestSearchValueRef.current = searchValue;
     setIsSearching(true);
 
     const delayDebounceFn = setTimeout(() => {
@@ -78,36 +88,35 @@ export const useFriendsData = () => {
     setSearchValue(text);
   };
 
-  const loadMoreFriends = async () => {
-    if (isLoadingMore || isSearching || !hasMore) {
-      return;
-    }
+  const loadFriends = useCallback(
+    async (isRefresh: boolean = false) => {
+      if (isSearching) {
+        return;
+      }
 
-    const friendRecordIDs = friends.map((f) => f._id);
-    await fetchFriends(friendRecordIDs, false, searchValue);
-  };
+      if (isRefresh) {
+        await fetchFriends([], true, searchValue);
+        return;
+      }
 
-  const forceLoadMore = useCallback(async () => {
-    if (isLoadingMore || isSearching) {
-      return;
-    }
-
-    const friendRecordIDs = friends.map((f) => f._id);
-    await fetchFriends(friendRecordIDs, false, searchValue);
-  }, [isLoadingMore, isSearching, friends, fetchFriends, searchValue]);
+      const friendRecordIDs = friends.map((f) => f._id);
+      await fetchFriends(friendRecordIDs, false, searchValue);
+    },
+    [isSearching, friends, fetchFriends, searchValue],
+  );
 
   useEffect(() => {
     const subscription = DeviceEventEmitter.addListener(
       "refreshFriendList",
       () => {
-        forceLoadMore();
+        loadFriends(true);
       },
     );
 
     return () => {
       subscription.remove();
     };
-  }, [forceLoadMore]);
+  }, [loadFriends]);
 
   return {
     searchValue,
@@ -116,8 +125,8 @@ export const useFriendsData = () => {
     hasMore,
     isSearching,
     isLoadingMore,
-    loadMoreFriends,
-    forceLoadMore,
+    loadFriends,
+    pendingRequestsCount,
   };
 };
 

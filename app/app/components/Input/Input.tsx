@@ -1,12 +1,11 @@
 import { AppTheme } from "@/app/constants/theme";
 import { useThemeContext } from "@/app/hooks";
-import { IconProp } from "@fortawesome/fontawesome-svg-core";
 import { FC, useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 import { TogglePassword } from "./components/TogglePassword";
-import { InputIcon } from "./components/InputIcon";
+import { Icon } from "../Icon";
 import { TouchableOpacity } from "react-native";
-import { faXmark } from "@fortawesome/free-solid-svg-icons";
+import { IconKeys } from "@/app/constants/iconKeys";
 
 type InputProps = {
   text: string;
@@ -18,7 +17,7 @@ type InputProps = {
   centerText?: boolean;
   disabled?: boolean;
   password?: boolean;
-  beginIcon?: IconProp;
+  beginIcon?: IconKeys;
   allowClear?: boolean;
 };
 
@@ -37,7 +36,7 @@ export const Input: FC<InputProps> = ({
 }) => {
   const theme = useThemeContext();
 
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [type, setType] = useState<InputProps["variant"] | "active">(variant);
   const [passwordShown, setPasswordShown] = useState(password);
 
@@ -74,10 +73,14 @@ export const Input: FC<InputProps> = ({
           onPress={handleIconPress}
           activeOpacity={1}
         >
-          <InputIcon icon={beginIcon} />
+          <Icon
+            icon={beginIcon}
+            color="text-disabled"
+            size="small"
+          />
         </TouchableOpacity>
       )}
-      <View style={{ flex: 1 }}>
+      <View style={styles.inputContainer}>
         <TextInput
           ref={inputRef}
           placeholder={type === "active" ? "" : placeholder}
@@ -101,7 +104,11 @@ export const Input: FC<InputProps> = ({
       )}
       {allowClear && text !== "" && (
         <TouchableOpacity onPress={clearInput}>
-          <InputIcon icon={faXmark} />
+          <Icon
+            icon="X"
+            color="text-disabled"
+            size="small"
+          />
         </TouchableOpacity>
       )}
     </View>
@@ -140,6 +147,7 @@ const useStyles = (
       gap: theme.spacing(2),
       paddingHorizontal: theme.spacing(4),
     },
+    inputContainer: { flex: 1 },
     input: {
       color: theme.colors[textColor],
       textAlign,

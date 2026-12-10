@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useAuthContext, useFormData, useTranslations } from "@/app/hooks";
 import { signInCall } from "@/app/services";
 import {
@@ -6,7 +7,6 @@ import {
   SignInResponse,
 } from "@/app/types";
 import { validateSignInPassword, validateUsername } from "@/app/utils";
-import { useState } from "react";
 
 export const useSignInData = () => {
   const { signIn } = useAuthContext();
@@ -16,12 +16,6 @@ export const useSignInData = () => {
   const passwordField = useFormData();
 
   const [isLoading, setIsLoading] = useState(false);
-  const [loadingText, setLoadingText] = useState(translations["loading"]);
-
-  const clearAllErrors = () => {
-    usernameField.setError(undefined);
-    passwordField.setError(undefined);
-  };
 
   const validateSignIn = () => {
     const usernameError = validateUsername(usernameField.value);
@@ -40,7 +34,6 @@ export const useSignInData = () => {
 
   const handleSignIn = async () => {
     setIsLoading(true);
-    // clearAllErrors();
     const isError = validateSignIn();
     if (isError) {
       setIsLoading(false);
@@ -55,10 +48,10 @@ export const useSignInData = () => {
 
       if (response.ok) {
         const data: SignInResponse = await response.json();
-        await signIn(data.userToken, data.refreshToken);
+        await signIn(data.userToken, data.refreshToken, data.user);
       } else if (response.status === 400) {
         const data: SignInFailResponse = await response.json();
-        if (data.code === "signIn/fieldsValidationError") {
+        if (data.code === "post/signIn/fieldsValidationError") {
           data.errorFields.forEach((errorField) => {
             if (
               errorField.field === "username" &&
@@ -78,7 +71,7 @@ export const useSignInData = () => {
         throw new Error(data.message);
       }
     } catch (error) {
-      // Sign in error
+      // Error during sign in
       console.error(error);
     } finally {
       setIsLoading(false);
@@ -87,7 +80,6 @@ export const useSignInData = () => {
 
   return {
     isLoading,
-    loadingText,
     usernameField,
     passwordField,
     handleSignIn,

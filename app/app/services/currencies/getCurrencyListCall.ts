@@ -5,7 +5,10 @@ export const getCurrencyListCall = (token: string) => {
 
   return fetch(`${baseUrl}/currencies`, {
     method: "GET",
-    headers: { Authorization: `Bearer ${token}` },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
   });
 };
 

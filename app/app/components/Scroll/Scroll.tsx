@@ -6,6 +6,7 @@ import {
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   View,
@@ -15,16 +16,21 @@ import {
   TOUCH_ADDITIONAL_REFRESH_THRESHOLD,
 } from "@/app/constants/pagination";
 import { Icon } from "../Icon";
-import { faRotateRight } from "@fortawesome/free-solid-svg-icons";
+import { AppTheme } from "@/app/constants/theme";
 
 type ScrollProps = {
   gapSize?: "small" | "large";
-  keyboardPersist?: "never" | "handled";
+  keyboardPersist?: "never" | "handled" | "always";
   centerContent?: boolean;
   hasMore?: boolean;
-  handleScrollEnd?: () => void;
-  onManualRefresh?: () => void;
+  isLoadingMore?: boolean;
+  isRefreshing?: boolean;
+  onRefresh?: (isTopRefresh?: boolean) => void;
+  manualBottomRefresh?: boolean;
+  manualTopRefresh?: boolean;
 };
+
+const PULL_CIRCLE_SIZE = 40;
 
 export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
   children,
@@ -32,10 +38,15 @@ export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
   keyboardPersist = "handled",
   centerContent = false,
   hasMore = false,
-  handleScrollEnd,
-  onManualRefresh,
+  isLoadingMore = false,
+  isRefreshing = false,
+  onRefresh,
+  manualBottomRefresh = false,
+  manualTopRefresh = false,
 }) => {
   const size = gapSize === "large" ? 5 : 2;
+
+  const theme = useThemeContext();
 
   const [pullAmount, setPullAmount] = useState(0);
   const [isTouched, setIsTouched] = useState(false);
@@ -45,7 +56,9 @@ export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
 
   const touchStartY = useRef(0);
 
-  const styles = useStyles(size, pullAmount);
+  const styles = useStyles(theme, size, pullAmount);
+  const isBusy = isLoadingMore || isRefreshing;
+  const canManualRefresh = manualBottomRefresh && !isBusy && Boolean(onRefresh);
 
   const handleScrollBeginDrag = () => {
     setIsTouched(true);
@@ -55,21 +68,22 @@ export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
     const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
 
     const scrollBottom = layoutMeasurement.height + contentOffset.y;
-
     const actualContentHeight = contentSize.height;
     const overScroll = scrollBottom - actualContentHeight + REFRESH_THRESHOLD;
 
-    if (!hasMore && onManualRefresh) {
+    if (canManualRefresh) {
       if (overScroll > 0) {
         setPullAmount(Math.min(overScroll, REFRESH_THRESHOLD));
       } else {
         setPullAmount(0);
       }
-    } else if (hasMore && handleScrollEnd) {
+    }
+
+    if (hasMore && !isBusy && onRefresh) {
       const isCloseToBottom =
         scrollBottom >= actualContentHeight - layoutMeasurement.height;
       if (isCloseToBottom) {
-        handleScrollEnd();
+        onRefresh(false);
       }
     }
   };
@@ -77,11 +91,11 @@ export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
   const touchEnd = () => {
     setIsTouched(false);
 
-    if (
-      onManualRefresh &&
-      pullAmount >= REFRESH_THRESHOLD - TOUCH_ADDITIONAL_REFRESH_THRESHOLD
-    ) {
-      onManualRefresh();
+    const triggerThreshold =
+      REFRESH_THRESHOLD - TOUCH_ADDITIONAL_REFRESH_THRESHOLD;
+
+    if (canManualRefresh && onRefresh && pullAmount >= triggerThreshold) {
+      onRefresh(false);
     }
 
     setPullAmount(0);
@@ -98,13 +112,13 @@ export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
   };
 
   const handleTouchMove = (e: GestureResponderEvent) => {
-    if (onManualRefresh) {
-      const currentY = e.nativeEvent.pageY;
-      const deltaY = touchStartY.current - currentY;
-      const deltaYWithThreshold = deltaY - TOUCH_ADDITIONAL_REFRESH_THRESHOLD;
+    const currentY = e.nativeEvent.pageY;
 
-      if (deltaYWithThreshold > 0) {
-        setPullAmount(Math.min(deltaYWithThreshold, REFRESH_THRESHOLD));
+    if (canManualRefresh) {
+      const upDelta =
+        touchStartY.current - currentY - TOUCH_ADDITIONAL_REFRESH_THRESHOLD;
+      if (upDelta > 0) {
+        setPullAmount(Math.min(upDelta, REFRESH_THRESHOLD));
       } else {
         setPullAmount(0);
       }
@@ -120,9 +134,11 @@ export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
     setLayoutHeight(height);
   };
 
-  const onContentSizeChange = (w: number, h: number) => {
+  const onContentSizeChange = (_w: number, h: number) => {
     setContentHeight(h);
   };
+
+  const progress = pullAmount / REFRESH_THRESHOLD;
 
   return (
     <View style={styles.container}>
@@ -131,6 +147,18 @@ export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
           styles.scrollView,
           centerContent && { justifyContent: "center" },
         ]}
+        refreshControl={
+          manualTopRefresh && onRefresh ? (
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={() => onRefresh(true)}
+              enabled={!isBusy}
+              tintColor={theme.colors["text-success"]}
+              colors={[theme.colors["text-success"]]}
+              progressBackgroundColor={theme.colors["background-secondary"]}
+            />
+          ) : undefined
+        }
         onScroll={handleScroll}
         onScrollBeginDrag={handleScrollBeginDrag}
         onScrollEndDrag={handleScrollEndDrag}
@@ -144,33 +172,36 @@ export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
         keyboardShouldPersistTaps={keyboardPersist}
         showsVerticalScrollIndicator={false}
         alwaysBounceVertical={true}
+        bounces={true}
       >
         <View
-          style={styles.content}
+          style={[
+            styles.content,
+            centerContent && { justifyContent: "center" },
+          ]}
           onStartShouldSetResponder={() => true}
         >
           {children}
         </View>
-        {isTouched && onManualRefresh && contentHeight > layoutHeight && (
-          <View style={{ height: REFRESH_THRESHOLD }}></View>
+        {isTouched && canManualRefresh && contentHeight > layoutHeight && (
+          <View style={{ height: REFRESH_THRESHOLD }} />
         )}
-        {isTouched && onManualRefresh && (
+        {isTouched && canManualRefresh && (
           <View style={styles.pullUpContainer}>
             <View
-              style={{
-                transform: [
-                  {
-                    rotateZ: `${(pullAmount / REFRESH_THRESHOLD) * 360}deg`,
-                  },
-                  {
-                    scale: 0.5 + (pullAmount / REFRESH_THRESHOLD) * 0.5,
-                  },
-                ],
-                opacity: 0.5 + (pullAmount / REFRESH_THRESHOLD) * 0.5,
-              }}
+              style={[
+                styles.pullCircle,
+                {
+                  transform: [
+                    { rotateZ: `${progress * 360}deg` },
+                    { scale: 0.5 + progress * 0.5 },
+                  ],
+                  opacity: 0.5 + progress * 0.5,
+                },
+              ]}
             >
               <Icon
-                icon={faRotateRight}
+                icon="RotateRight"
                 size="large"
               />
             </View>
@@ -181,9 +212,7 @@ export const Scroll: FC<PropsWithChildren<ScrollProps>> = ({
   );
 };
 
-const useStyles = (gapSize: number, pullAmount: number) => {
-  const theme = useThemeContext();
-
+const useStyles = (theme: AppTheme, gapSize: number, pullAmount: number) => {
   return StyleSheet.create({
     container: {
       flex: 1,
@@ -192,6 +221,7 @@ const useStyles = (gapSize: number, pullAmount: number) => {
       flexGrow: 1,
     },
     content: {
+      flexGrow: 1,
       gap: theme.spacing(gapSize),
     },
     pullUpContainer: {
@@ -202,6 +232,14 @@ const useStyles = (gapSize: number, pullAmount: number) => {
       width: "100%",
       bottom: -REFRESH_THRESHOLD,
       transform: [{ translateY: -pullAmount }],
+    },
+    pullCircle: {
+      width: PULL_CIRCLE_SIZE,
+      height: PULL_CIRCLE_SIZE,
+      borderRadius: PULL_CIRCLE_SIZE / 2,
+      backgroundColor: theme.colors["background-secondary"],
+      justifyContent: "center",
+      alignItems: "center",
     },
   });
 };
