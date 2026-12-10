@@ -69,7 +69,7 @@ export const Members: FC = () => {
     const options: MenuOption[] = [
       {
         label: translations["viewProfile"],
-        onPress: () => console.log("View:", item.username),
+        onPress: () => navigation.navigate("UserProfile", { userID: item._id }),
       },
     ];
 
@@ -190,7 +190,9 @@ export const Members: FC = () => {
                 return (
                   <ListItem
                     key={`Member/${i}`}
-                    onPress={() => {}}
+                    onPress={() =>
+                      navigation.navigate("UserProfile", { userID: item._id })
+                    }
                   >
                     <View style={styles.listItemText}>
                       <Typography

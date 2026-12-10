@@ -1,5 +1,5 @@
-import { UserResult } from "@/app/types";
 import { createContext } from "react";
+import { UserResult } from "@/app/types";
 
 interface AuthContextType {
   userToken: string | null;
@@ -10,6 +10,7 @@ interface AuthContextType {
   signUp: (token: string, refresh: string, user: UserResult) => Promise<void>;
   signOut: () => Promise<void>;
   performTokenRefresh: (currentRefreshToken: string) => Promise<string | null>;
+  performUserDataRefresh: (user: UserResult) => void;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(

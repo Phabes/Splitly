@@ -2,7 +2,6 @@
   "loading": "Ładowanie",
   "sentBy": "Wysłane przez",
   "fieldRequired": "Wymagane",
-  "settings": "Ustawienia",
   "searching": "Wyszukiwanie",
   "selected": "Wybrani",
   "cancel": "Anuluj",
@@ -11,6 +10,8 @@
   "floatPlaceholder": "0.00",
   "multiplier": "×",
   "save": "Zapisz",
+
+  "settings": "Ustawienia",
   "theme": "Motyw",
   "systemTheme": "Systemowy",
   "lightTheme": "Jasny",
@@ -30,6 +31,8 @@
   "userNotFound": "Użytkownik nie istnieje",
   "invalidPassword": "Złe hasło",
   "signOutQuestion": "Czy na pewno chcesz się wylogować?",
+  "profile": "Profil",
+  "accountDetails": "Szczegóły konta",
 
   "email": "Email",
   "username": "Nazwa użytkownika",

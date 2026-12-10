@@ -1,17 +1,18 @@
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { AppStackParamList } from "./AppNavigationProps";
+import { MainTabNavigation } from "../MainTabNavigation";
 import {
   AddFriend,
   AddMembers,
+  CreateBill,
   CreateGroup,
   EditGroup,
   FriendRequests,
   GroupDetails,
   GroupRequests,
   Settings,
+  UserProfile,
 } from "@/app/screens";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { AppStackParamList } from "./AppNavigationProps";
-import { MainTabNavigation } from "../MainTabNavigation";
-import CreateBill from "@/app/screens/CreateBill/CreateBill";
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
 
@@ -31,6 +32,10 @@ export const AppNavigation = () => {
       <Stack.Screen
         name="Settings"
         component={Settings}
+      />
+      <Stack.Screen
+        name="UserProfile"
+        component={UserProfile}
       />
       <Stack.Screen
         name="AddFriend"

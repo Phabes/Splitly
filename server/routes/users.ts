@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  getUserProfile,
   refreshTokens,
   signIn,
   signUp,
@@ -17,5 +18,7 @@ routerUser.post("/tokens/renewal", refreshTokens);
 routerUser.post("/signUp", signUp);
 // POST - sign in
 routerUser.post("/signIn", signIn);
+// GET - user profile
+routerUser.get("/:userID", authMiddleware, getUserProfile);
 
 export default routerUser;

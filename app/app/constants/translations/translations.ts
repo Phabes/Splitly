@@ -15,7 +15,6 @@ export type TranslationKeys =
   | "loading"
   | "sentBy"
   | "fieldRequired"
-  | "settings"
   | "searching"
   | "selected"
   | "cancel"
@@ -24,6 +23,8 @@ export type TranslationKeys =
   | "floatPlaceholder"
   | "multiplier"
   | "save"
+  // settings
+  | "settings"
   | "theme"
   | "systemTheme"
   | "lightTheme"
@@ -52,6 +53,8 @@ export type TranslationKeys =
   | "loadingMoreUsers"
   | "noMoreUsersFound"
   | "noUsersFoundMatching"
+  | "profile"
+  | "accountDetails"
   // currencies
   | "searchCurrency"
   // friends

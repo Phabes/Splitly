@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useAuthContext, useFormData, useTranslations } from "@/app/hooks";
 import { signInCall } from "@/app/services";
 import {
@@ -6,7 +7,6 @@ import {
   SignInResponse,
 } from "@/app/types";
 import { validateSignInPassword, validateUsername } from "@/app/utils";
-import { useState } from "react";
 
 export const useSignInData = () => {
   const { signIn } = useAuthContext();
@@ -16,11 +16,6 @@ export const useSignInData = () => {
   const passwordField = useFormData();
 
   const [isLoading, setIsLoading] = useState(false);
-
-  const clearAllErrors = () => {
-    usernameField.setError(undefined);
-    passwordField.setError(undefined);
-  };
 
   const validateSignIn = () => {
     const usernameError = validateUsername(usernameField.value);
@@ -39,7 +34,6 @@ export const useSignInData = () => {
 
   const handleSignIn = async () => {
     setIsLoading(true);
-    // clearAllErrors();
     const isError = validateSignIn();
     if (isError) {
       setIsLoading(false);

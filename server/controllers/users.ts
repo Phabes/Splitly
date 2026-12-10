@@ -13,6 +13,8 @@ import {
   SignUpBody,
   UserDocument,
 } from "@/types/index.ts";
+import mongoose from "mongoose";
+import { extractSingleParam } from "@/utils/extractSingleParam.ts";
 
 const JWT_REFRESH_SECRET: string =
   process.env.JWT_REFRESH_SECRET || "REFRESH_KEY";
@@ -245,5 +247,47 @@ export const signIn = async (
     return res
       .status(500)
       .json({ code: "post/signIn/error", message: "Internal server error." });
+  }
+};
+
+export const getUserProfile = async (
+  req: Request,
+  res: Response,
+): Promise<Response> => {
+  try {
+    const userID = extractSingleParam(req.params.userID);
+
+    if (!userID || !mongoose.Types.ObjectId.isValid(userID)) {
+      return res.status(400).json({
+        code: "get/getUserProfile/invalidID",
+        message: "Invalid user ID.",
+      });
+    }
+
+    const user = await User.findById(userID)
+      .select("_id username email")
+      .lean();
+
+    if (!user) {
+      return res.status(404).json({
+        code: "get/getUserProfile/notFound",
+        message: "User not found.",
+      });
+    }
+
+    return res.status(200).json({
+      code: "get/getUserProfile/success",
+      message: "User profile retrieved.",
+      user: {
+        _id: user._id.toString(),
+        username: user.username,
+        email: user.email,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      code: "get/getUserProfile/error",
+      message: "Server error while getting user profile.",
+    });
   }
 };

@@ -1,4 +1,11 @@
-import { FC, PropsWithChildren, useEffect, useMemo, useState } from "react";
+import {
+  FC,
+  PropsWithChildren,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LoadingWrapper } from "@/app/components";
 import { AuthContext } from "@/app/contexts";
@@ -56,6 +63,10 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
       return null;
     }
   };
+
+  const performUserDataRefresh = useCallback((user: UserResult): void => {
+    setUserData(user);
+  }, []);
 
   useEffect(() => {
     const bootstrapAsync = async () => {
@@ -118,8 +129,9 @@ export const AuthProvider: FC<AuthProviderProps> = ({ children }) => {
         setUserData(user);
       },
       performTokenRefresh,
+      performUserDataRefresh,
     }),
-    [userToken, isLoading],
+    [userToken, refreshToken, userData, isLoading, setUserData],
   );
 
   return (

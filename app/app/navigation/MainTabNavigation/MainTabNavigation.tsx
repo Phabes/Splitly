@@ -1,7 +1,8 @@
+import { FC } from "react";
 import { BottomTabScreen, BottomTabSelector } from "@/app/components";
 import { Friends, Groups } from "@/app/screens";
 
-export const MainTabNavigation = () => {
+export const MainTabNavigation: FC = () => {
   return (
     <BottomTabSelector
       initialRouteName="Groups"
