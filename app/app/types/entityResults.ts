@@ -44,6 +44,17 @@ export type GroupMemberResult = UserResult & {
   status: UserGroupStatus;
 };
 
+export type GroupBillSummary = {
+  _id: string;
+  name: string;
+  totalAmount: number;
+  currency: string;
+};
+
+export type BillsPagination = {
+  hasMore: boolean;
+};
+
 export type GroupDetailsResult = {
   _id: string;
   name: string;
@@ -51,6 +62,8 @@ export type GroupDetailsResult = {
   baseCurrency: string;
   icon: CountryKeys;
   members: GroupMemberResult[];
+  bills: GroupBillSummary[];
+  billsPagination: BillsPagination;
 };
 
 export type BillPosition = {

@@ -1,5 +1,11 @@
 import mongoose, { HydratedDocument } from "mongoose";
 import type { AuditFields } from "./common.ts";
+import { BillMemberStatus, BillStatus } from "@/models/bill.ts";
+
+export interface IBillInvolvedMember {
+  member: mongoose.Types.ObjectId;
+  status: BillMemberStatus;
+}
 
 export interface IBillInstance {
   isSharedByAll: boolean;
@@ -19,8 +25,9 @@ export interface IBill extends AuditFields {
   name: string;
   totalAmount: number;
   currency: string;
+  status: BillStatus;
   payerID: mongoose.Types.ObjectId;
-  involvedMembers: mongoose.Types.ObjectId[];
+  involvedMembers: IBillInvolvedMember[];
   positions: IBillPosition[];
 }
 
@@ -31,4 +38,19 @@ export interface IncomingPosition {
   unitPrice: number;
   quantity: number;
   isSharedByAll: boolean;
+}
+
+export interface BillsPaginationBody {
+  limit?: number;
+  billIDs?: string[];
+}
+
+export interface CreateBillBody {
+  groupID?: string;
+  name?: string;
+  totalAmount?: number;
+  currency?: string;
+  payerID?: string;
+  involvedMembers?: string[];
+  positions?: IncomingPosition[];
 }

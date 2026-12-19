@@ -46,26 +46,41 @@ export const useGroupDetailsData = (groupID: string) => {
   };
 
   useEffect(() => {
-    const fetchDetails = async () => {
-      try {
-        const response = await request(getGroupDetailsCall, groupID);
+    let isCancelled = false;
 
-        if (response.ok) {
-          const data: GroupDetailsResponse = await response.json();
-          setGroupDetails(data.groupDetails);
-        } else {
+    const fetchDetails = async () => {
+      setIsLoading(true);
+
+      try {
+        const response = await request(getGroupDetailsCall, groupID, []);
+
+        if (!response.ok) {
           const data: ResponseMessage = await response.json();
           throw new Error(data.message);
         }
+
+        const data: GroupDetailsResponse = await response.json();
+
+        if (!isCancelled) {
+          setGroupDetails(data.groupDetails);
+        }
       } catch (error) {
-        // Error during fetching group details
-        console.error(error);
+        if (!isCancelled) {
+          // Error during fetching group details
+          console.error(error);
+        }
       } finally {
-        setIsLoading(false);
+        if (!isCancelled) {
+          setIsLoading(false);
+        }
       }
     };
 
     fetchDetails();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [groupID, request]);
 
   const currentMember = groupDetails?.members.find(

@@ -1,4 +1,10 @@
-export const getGroupDetailsCall = (token: string, groupID: string) => {
+import { PAGE_SIZE } from "@/app/constants/pagination";
+
+export const getGroupDetailsCall = (
+  token: string,
+  groupID: string,
+  billIDs = [],
+) => {
   const apiUrl = process.env.EXPO_PUBLIC_API_URL;
   const apiPort = process.env.EXPO_PUBLIC_API_PORT;
   const baseUrl = `http://${apiUrl}:${apiPort}`;
@@ -6,11 +12,12 @@ export const getGroupDetailsCall = (token: string, groupID: string) => {
   const url = `${baseUrl}/groups/${groupID}`;
 
   return fetch(url, {
-    method: "GET",
+    method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
+    body: JSON.stringify({ limit: PAGE_SIZE, billIDs }),
   });
 };
 

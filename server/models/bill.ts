@@ -1,6 +1,29 @@
 import mongoose from "mongoose";
-import { IBill, IBillInstance, IBillPosition } from "@/types/index.ts";
+import {
+  IBill,
+  IBillInstance,
+  IBillInvolvedMember,
+  IBillPosition,
+} from "@/types/index.ts";
 import { auditPlugin } from "@/plugins/auditPlugin.ts";
+
+export const BILL_STATUSES = [
+  "picking",
+  "orphaned",
+  "collecting",
+  "closed",
+] as const;
+export type BillStatus = (typeof BILL_STATUSES)[number];
+
+export const BILL_MEMBER_STATUSES = [
+  "excluded",
+  "picking",
+  "picked",
+  "unpaid",
+  "paid",
+  "confirmed",
+] as const;
+export type BillMemberStatus = (typeof BILL_MEMBER_STATUSES)[number];
 
 const InstanceSchema = new mongoose.Schema<IBillInstance>({
   isSharedByAll: {
@@ -35,6 +58,23 @@ const PositionSchema = new mongoose.Schema<IBillPosition>({
   instances: [InstanceSchema],
 });
 
+const InvolvedMemberSchema = new mongoose.Schema<IBillInvolvedMember>(
+  {
+    member: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    status: {
+      type: String,
+      enum: BILL_MEMBER_STATUSES,
+      default: "picking",
+      required: true,
+    },
+  },
+  { _id: false },
+);
+
 const BillSchema = new mongoose.Schema<IBill>({
   groupID: {
     type: mongoose.Schema.Types.ObjectId,
@@ -53,17 +93,21 @@ const BillSchema = new mongoose.Schema<IBill>({
     type: String,
     required: true,
   },
+  status: {
+    type: String,
+    enum: BILL_STATUSES,
+    default: "picking",
+    required: true,
+  },
   payerID: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
     required: true,
   },
-  involvedMembers: [
-    {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-    },
-  ],
+  involvedMembers: {
+    type: [InvolvedMemberSchema],
+    default: [],
+  },
   positions: [PositionSchema],
 });
 

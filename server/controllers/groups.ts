@@ -1,5 +1,6 @@
 import { Response } from "express";
 import mongoose from "mongoose";
+import Bill from "@/models/bill.ts";
 import Friend from "@/models/friend.ts";
 import Group from "@/models/group.ts";
 import User from "@/models/user.ts";
@@ -8,6 +9,7 @@ import { extractSingleParam } from "@/utils/extractSingleParam.ts";
 import {
   AddGroupMembersBody,
   AuthRequest,
+  BillsPaginationBody,
   CreateGroupBody,
   DecideGroupRequestBody,
   EditGroupDetailsBody,
@@ -303,10 +305,23 @@ export const getGroupDetails = async (
 ): Promise<Response> => {
   try {
     const group: GroupDocument = req.group!;
+    const { limit = 10, billIDs = [] }: BillsPaginationBody = req.body;
 
     await group.populate("members.user", "username email");
-
     const formattedMembers: FormattedGroupMember[] = formatGroupMembers(group);
+
+    const billFilter: mongoose.FilterQuery<unknown> = {
+      groupID: group._id,
+      ...(billIDs.length > 0 && { _id: { $nin: billIDs } }),
+    };
+
+    const [bills, totalRemaining] = await Promise.all([
+      Bill.find(billFilter)
+        .sort({ createdAt: -1, _id: -1 })
+        .limit(limit)
+        .lean(),
+      Bill.countDocuments(billFilter),
+    ]);
 
     return res.status(200).json({
       code: "get/getGroupDetails/success",
@@ -318,9 +333,14 @@ export const getGroupDetails = async (
         baseCurrency: group.baseCurrency,
         icon: group.icon,
         members: formattedMembers,
+        bills,
+        billsPagination: {
+          hasMore: totalRemaining > bills.length,
+        },
       },
     });
   } catch (error) {
+    console.error(error);
     return res.status(500).json({
       code: "get/getGroupDetails/error",
       message: "Server error during fetching group details.",

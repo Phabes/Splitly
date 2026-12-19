@@ -3,9 +3,14 @@ import Bill from "@/models/bill.ts";
 import {
   AuthRequest,
   BillDocument,
+  BillsPaginationBody,
+  CreateBillBody,
+  GroupDocument,
+  GroupRequest,
   IBillInstance,
-  IncomingPosition,
+  IBillInvolvedMember,
 } from "@/types/index.ts";
+import mongoose from "mongoose";
 
 export const createBill = async (
   req: AuthRequest,
@@ -20,7 +25,7 @@ export const createBill = async (
       payerID,
       involvedMembers,
       positions,
-    } = req.body;
+    }: CreateBillBody = req.body;
 
     if (
       !groupID ||
@@ -37,7 +42,14 @@ export const createBill = async (
       });
     }
 
-    const processedPositions = positions.map((pos: IncomingPosition) => {
+    const formattedInvolvedMembers: IBillInvolvedMember[] = involvedMembers.map(
+      (memberID) => ({
+        member: new mongoose.Types.ObjectId(memberID),
+        status: "picking",
+      }),
+    );
+
+    const processedPositions = positions.map((pos) => {
       const quantity = Number(pos.quantity) || 1;
       const isSharedByAll = Boolean(pos.isSharedByAll);
       const instances: IBillInstance[] = [];
@@ -52,7 +64,7 @@ export const createBill = async (
       }
 
       return {
-        name: pos.name,
+        name: pos.name ?? "",
         unitPrice: Number(pos.unitPrice),
         quantity,
         isSharedByAll,
@@ -61,12 +73,13 @@ export const createBill = async (
     });
 
     const newBill: BillDocument = new Bill({
-      groupID,
+      groupID: new mongoose.Types.ObjectId(groupID),
       name,
       totalAmount: Number(totalAmount),
       currency,
-      payerID,
-      involvedMembers,
+      status: "picking",
+      payerID: new mongoose.Types.ObjectId(payerID),
+      involvedMembers: formattedInvolvedMembers,
       positions: processedPositions,
     });
 
@@ -80,6 +93,44 @@ export const createBill = async (
     return res.status(500).json({
       code: "post/createBill/error",
       message: "Server error during bill creation.",
+    });
+  }
+};
+
+export const getGroupBills = async (
+  req: GroupRequest,
+  res: Response,
+): Promise<Response> => {
+  try {
+    const group: GroupDocument = req.group!;
+    const { limit = 10, billIDs = [] }: BillsPaginationBody = req.body;
+
+    const billFilter: mongoose.FilterQuery<unknown> = {
+      group: group._id,
+      ...(billIDs.length > 0 && { _id: { $nin: billIDs } }),
+    };
+
+    const [bills, totalRemaining] = await Promise.all([
+      Bill.find(billFilter)
+        .sort({ createdAt: -1, _id: -1 })
+        .limit(limit)
+        .lean(),
+      Bill.countDocuments(billFilter),
+    ]);
+
+    return res.status(200).json({
+      code: "get/getGroupBills/success",
+      message: "Group bills fetched successfully.",
+      bills,
+      pagination: {
+        hasMore: totalRemaining > bills.length,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      code: "get/getGroupBills/error",
+      message: "Server error during fetching group bills.",
     });
   }
 };

@@ -33,7 +33,7 @@ routerGroup.patch(
   decideGroupRequest,
 );
 // GET - group details
-routerGroup.get("/:groupID", authMiddleware, groupMiddleware, getGroupDetails);
+routerGroup.post("/:groupID", authMiddleware, groupMiddleware, getGroupDetails);
 // PATCH - edit group details
 routerGroup.patch(
   "/:groupID",

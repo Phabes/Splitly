@@ -79,7 +79,10 @@ export type GroupDetailsResponse = ResponseMessage & {
 };
 
 export type EditGroupDetailsResponse = ResponseMessage & {
-  groupDetails: Omit<GroupDetailsResult, "members">;
+  groupDetails: Omit<
+    GroupDetailsResult,
+    "members" | "bills" | "billsPagination"
+  >;
 };
 
 export type AddMembersCandidatesResponse = ResponseMessage & {
