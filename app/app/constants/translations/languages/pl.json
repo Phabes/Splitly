@@ -10,6 +10,9 @@
   "floatPlaceholder": "0.00",
   "multiplier": "×",
   "save": "Zapisz",
+  "today": "Dziś",
+  "yesterday": "Wczoraj",
+  "locale": "pl-PL",
 
   "settings": "Ustawienia",
   "theme": "Motyw",
@@ -132,6 +135,7 @@
   "sharedByEveryone": "Dzielone na wszystich",
   "individualItems": "Indywidualne pozycje",
   "creatingBill": "Tworzenie rachunku...",
+  "noBillsFound": "Nie znaleziono rachunków.",
 
   "country_AD": "Andora",
   "country_AE": "Zjednoczone Emiraty Arabskie",

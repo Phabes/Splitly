@@ -10,6 +10,9 @@
   "floatPlaceholder": "0.00",
   "multiplier": "×",
   "save": "Save",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "locale": "en-US",
 
   "settings": "Settings",
   "theme": "Theme",
@@ -132,6 +135,7 @@
   "sharedByEveryone": "Shared by everyone",
   "individualItems": "Individual items",
   "creatingBill": "Creating bill...",
+  "noBillsFound": "No bills found.",
 
   "country_AD": "Andorra",
   "country_AE": "United Arab Emirates",

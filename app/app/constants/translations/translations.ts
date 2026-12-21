@@ -23,6 +23,9 @@ export type TranslationKeys =
   | "floatPlaceholder"
   | "multiplier"
   | "save"
+  | "today"
+  | "yesterday"
+  | "locale"
   // settings
   | "settings"
   | "theme"
@@ -145,6 +148,7 @@ export type TranslationKeys =
   | "sharedByEveryone"
   | "individualItems"
   | "creatingBill"
+  | "noBillsFound"
   // countries
   | "country_AD"
   | "country_AE"

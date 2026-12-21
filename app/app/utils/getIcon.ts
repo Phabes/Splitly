@@ -62,7 +62,7 @@ const Icons: Record<IconKeys, IconDefinition> = {
   Owner: faCrown,
   Admin: faUserGear,
   Pending: faHourglass1,
-  Expences: faReceipt,
+  Expenses: faReceipt,
   Balances: faRightLeft,
   Statistics: faChartPie,
   CheckboxChecked: faSquareCheck,

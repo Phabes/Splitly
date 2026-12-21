@@ -46,8 +46,6 @@ export const useGroupDetailsData = (groupID: string) => {
   };
 
   useEffect(() => {
-    let isCancelled = false;
-
     const fetchDetails = async () => {
       setIsLoading(true);
 
@@ -60,27 +58,16 @@ export const useGroupDetailsData = (groupID: string) => {
         }
 
         const data: GroupDetailsResponse = await response.json();
-
-        if (!isCancelled) {
-          setGroupDetails(data.groupDetails);
-        }
+        setGroupDetails(data.groupDetails);
       } catch (error) {
-        if (!isCancelled) {
-          // Error during fetching group details
-          console.error(error);
-        }
+        // Error during fetching group details
+        console.error(error);
       } finally {
-        if (!isCancelled) {
-          setIsLoading(false);
-        }
+        setIsLoading(false);
       }
     };
 
     fetchDetails();
-
-    return () => {
-      isCancelled = true;
-    };
   }, [groupID, request]);
 
   const currentMember = groupDetails?.members.find(

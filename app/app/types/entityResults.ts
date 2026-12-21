@@ -49,6 +49,7 @@ export type GroupBillSummary = {
   name: string;
   totalAmount: number;
   currency: string;
+  createdAt: Date;
 };
 
 export type BillsPagination = {

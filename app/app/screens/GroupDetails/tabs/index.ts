@@ -1,4 +1,4 @@
-export { Expences } from "./Expences";
+export { Expenses } from "./Expenses";
 export { Information } from "./Information";
 
 export default function Index() {

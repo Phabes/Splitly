@@ -24,7 +24,7 @@ export type IconKeys =
   | "Owner"
   | "Admin"
   | "Pending"
-  | "Expences"
+  | "Expenses"
   | "Balances"
   | "Statistics"
   | "CheckboxChecked"

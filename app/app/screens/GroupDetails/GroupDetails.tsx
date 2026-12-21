@@ -2,7 +2,7 @@ import { GroupProvider } from "@/app/providers";
 import { FC } from "react";
 import { StyleSheet, View } from "react-native";
 import { BottomTabScreen, BottomTabSelector } from "@/app/components";
-import { Expences, Information } from "./tabs";
+import { Expenses, Information } from "./tabs";
 import { RouteProp, useRoute } from "@react-navigation/native";
 import { AppStackParamList } from "@/app/navigation/AppNavigation";
 
@@ -15,11 +15,11 @@ export const GroupDetails: FC = () => {
   return (
     <GroupProvider groupID={groupID}>
       <View style={styles.container}>
-        <BottomTabSelector initialRouteName="Information">
+        <BottomTabSelector initialRouteName="Expenses">
           <BottomTabScreen
             name="Expenses"
-            component={Expences}
-            options={{ tabBarAccessibilityLabel: "Expences" }}
+            component={Expenses}
+            options={{ tabBarAccessibilityLabel: "Expenses" }}
           />
           <BottomTabScreen
             name="Balances"

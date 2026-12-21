@@ -11,6 +11,7 @@ import {
   IBillInvolvedMember,
 } from "@/types/index.ts";
 import mongoose from "mongoose";
+import { fetchGroupBillsPage } from "@/queries/bills.ts";
 
 export const createBill = async (
   req: AuthRequest,
@@ -105,25 +106,18 @@ export const getGroupBills = async (
     const group: GroupDocument = req.group!;
     const { limit = 10, billIDs = [] }: BillsPaginationBody = req.body;
 
-    const billFilter: mongoose.FilterQuery<unknown> = {
-      group: group._id,
-      ...(billIDs.length > 0 && { _id: { $nin: billIDs } }),
-    };
-
-    const [bills, totalRemaining] = await Promise.all([
-      Bill.find(billFilter)
-        .sort({ createdAt: -1, _id: -1 })
-        .limit(limit)
-        .lean(),
-      Bill.countDocuments(billFilter),
-    ]);
+    const { bills, hasMore } = await fetchGroupBillsPage({
+      groupID: group._id,
+      limit,
+      billIDs,
+    });
 
     return res.status(200).json({
       code: "get/getGroupBills/success",
       message: "Group bills fetched successfully.",
       bills,
       pagination: {
-        hasMore: totalRemaining > bills.length,
+        hasMore,
       },
     });
   } catch (error) {

@@ -28,6 +28,7 @@ import {
   SearchGroupRequestsBody,
   UpdateMemberRoleBody,
 } from "@/types/index.ts";
+import { fetchGroupBillsPage } from "@/queries/bills.ts";
 
 const formatGroupMembers = (group: GroupDocument): FormattedGroupMember[] =>
   group.members.map((member: IGroupMember): FormattedGroupMember => {
@@ -307,20 +308,11 @@ export const getGroupDetails = async (
     const group: GroupDocument = req.group!;
     const { limit = 10, billIDs = [] }: BillsPaginationBody = req.body;
 
-    await group.populate("members.user", "username email");
-    const formattedMembers: FormattedGroupMember[] = formatGroupMembers(group);
-
-    const billFilter: mongoose.FilterQuery<unknown> = {
-      groupID: group._id,
-      ...(billIDs.length > 0 && { _id: { $nin: billIDs } }),
-    };
-
-    const [bills, totalRemaining] = await Promise.all([
-      Bill.find(billFilter)
-        .sort({ createdAt: -1, _id: -1 })
-        .limit(limit)
-        .lean(),
-      Bill.countDocuments(billFilter),
+    const [{ bills, hasMore }, formattedMembers] = await Promise.all([
+      fetchGroupBillsPage({ groupID: group._id, limit, billIDs }),
+      group
+        .populate("members.user", "username email")
+        .then(() => formatGroupMembers(group)),
     ]);
 
     return res.status(200).json({
@@ -335,7 +327,7 @@ export const getGroupDetails = async (
         members: formattedMembers,
         bills,
         billsPagination: {
-          hasMore: totalRemaining > bills.length,
+          hasMore,
         },
       },
     });
